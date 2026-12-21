@@ -1,0 +1,10 @@
+# Perfil de desenvolvimento: cria usuários de demonstração.
+# Nunca use estas senhas em produção.
+app:
+  dev:
+    criar-usuarios-demo: true
+    senha-demo: ${SENHA_DEMO:senha123}
+
+logging:
+  level:
+    org.hibernate.SQL: debug
