@@ -69,8 +69,18 @@ class EventoTest {
     }
 
     @Test
+    void rascunhoNaoPodeSerCancelado() {
+        var evento = new Evento(dono, "slug", Fixtures.dadosValidos(local));
+
+        // Cancelado é público: cancelar um rascunho vazaria conteúdo não divulgado
+        assertThatThrownBy(evento::cancelar).isInstanceOf(RegraNegocioException.class);
+        assertThat(evento.getStatus()).isEqualTo(StatusEvento.RASCUNHO);
+    }
+
+    @Test
     void canceladoNaoPodeSerEditadoNemCanceladoDeNovo() {
         var evento = new Evento(dono, "slug", Fixtures.dadosValidos(local));
+        evento.publicar(AGORA);
         evento.cancelar();
 
         assertThat(evento.isEditavel()).isFalse();

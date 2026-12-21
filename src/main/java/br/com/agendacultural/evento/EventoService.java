@@ -159,6 +159,16 @@ public class EventoService {
         buscarParaEdicao(id, usuario).cancelar();
     }
 
+    /** Rascunho nunca foi público, então pode ser apagado de verdade. */
+    @Transactional
+    public void excluirRascunho(Long id, UsuarioLogado usuario) {
+        Evento evento = buscarParaEdicao(id, usuario);
+        if (!evento.isRascunho()) {
+            throw new RegraNegocioException("Só rascunhos podem ser excluídos. Eventos publicados são cancelados.");
+        }
+        eventos.delete(evento);
+    }
+
     /** Regra 7: o slug nasce do título e da data, ex.: forro-do-bar-x-2026-12-27. */
     private String gerarSlug(EventoForm form) {
         return SlugUtil.gerar(form.getTitulo()) + "-" + form.getInicio().format(DateTimeFormatter.ISO_LOCAL_DATE);

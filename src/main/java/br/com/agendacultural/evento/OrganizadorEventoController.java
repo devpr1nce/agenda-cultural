@@ -99,6 +99,12 @@ public class OrganizadorEventoController {
         return executar(() -> service.cancelar(id, usuario), "Evento cancelado.", redirect);
     }
 
+    @PostMapping("/{id}/excluir")
+    public String excluir(@PathVariable Long id, @AuthenticationPrincipal UsuarioLogado usuario,
+                          RedirectAttributes redirect) {
+        return executar(() -> service.excluirRascunho(id, usuario), "Rascunho excluído.", redirect);
+    }
+
     private String executar(Runnable acao, String mensagemSucesso, RedirectAttributes redirect) {
         try {
             acao.run();

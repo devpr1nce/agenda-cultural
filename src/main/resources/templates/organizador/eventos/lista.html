@@ -32,9 +32,13 @@
                       th:action="@{/organizador/eventos/{id}/publicar(id=${e.id})}">
                     <button type="submit" class="link">Publicar</button>
                 </form>
-                <form th:if="${e.editavel}" class="inline" method="post"
+                <form th:if="${e.status.name() == 'PUBLICADO'}" class="inline" method="post"
                       th:action="@{/organizador/eventos/{id}/cancelar(id=${e.id})}">
                     <button type="submit" class="link perigo">Cancelar</button>
+                </form>
+                <form th:if="${e.rascunho}" class="inline" method="post"
+                      th:action="@{/organizador/eventos/{id}/excluir(id=${e.id})}">
+                    <button type="submit" class="link perigo">Excluir</button>
                 </form>
             </td>
         </tr>

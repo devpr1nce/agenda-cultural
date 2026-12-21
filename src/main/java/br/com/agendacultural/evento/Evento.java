@@ -142,12 +142,20 @@ public class Evento {
         status = StatusEvento.PUBLICADO;
     }
 
-    /** Regra 9: cancelado não some, continua visível com a marca de cancelado. */
+    /**
+     * Regra 9: cancelado não some, continua visível com a marca de cancelado.
+     * Por isso só cancela o que já foi publicado: cancelar um rascunho
+     * tornaria público algo que nunca foi divulgado. Rascunho se exclui.
+     */
     public void cancelar() {
-        if (!EDITAVEIS.contains(status)) {
-            throw new RegraNegocioException("Este evento já está " + status.getDescricao().toLowerCase());
+        if (status != StatusEvento.PUBLICADO) {
+            throw new RegraNegocioException("Só é possível cancelar um evento publicado");
         }
         status = StatusEvento.CANCELADO;
+    }
+
+    public boolean isRascunho() {
+        return status == StatusEvento.RASCUNHO;
     }
 
     public boolean podeSerEditadoPor(UsuarioLogado usuario) {
