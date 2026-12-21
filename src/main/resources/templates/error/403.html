@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!-- O Spring Boot procura error/<código>.html automaticamente -->
+<head th:replace="~{fragments/layout :: head('Acesso negado')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container estreito">
+    <h1>Acesso negado</h1>
+    <p>Você não tem permissão para acessar esta página.</p>
+    <p><a th:href="@{/eventos}">Ir para a agenda</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

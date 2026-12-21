@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!-- O Spring Boot procura error/<código>.html automaticamente -->
+<head th:replace="~{fragments/layout :: head('Algo deu errado')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container estreito">
+    <h1>Algo deu errado</h1>
+    <p>Tivemos um problema inesperado. Tente de novo em instantes.</p>
+    <p><a th:href="@{/eventos}">Ir para a agenda</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

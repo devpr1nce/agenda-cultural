@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!-- O Spring Boot procura error/<código>.html automaticamente -->
+<head th:replace="~{fragments/layout :: head('Página não encontrada')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container estreito">
+    <h1>Página não encontrada</h1>
+    <p>O que você procura não existe ou foi removido.</p>
+    <p><a th:href="@{/eventos}">Ir para a agenda</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>
