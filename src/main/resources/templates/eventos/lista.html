@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Agenda')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <h1>O que fazer na cidade</h1>
+    <p class="alerta sucesso" th:if="${param.saiu}">Você saiu da sua conta.</p>
+
+    <!-- GET: os filtros vão na URL, então dá para compartilhar a busca -->
+    <form th:action="@{/eventos}" th:object="${filtro}" method="get" class="filtros">
+        <div class="periodos">
+            <label th:each="p : ${periodos}" class="chip">
+                <input type="radio" th:field="*{periodo}" th:value="${p}" onchange="this.form.submit()">
+                <span th:text="${p.descricao}">Hoje</span>
+            </label>
+        </div>
+        <input type="search" th:field="*{q}" placeholder="Buscar por título ou local">
+        <select th:field="*{categoriaId}">
+            <option value="">Todas as categorias</option>
+            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"></option>
+        </select>
+        <select th:field="*{bairroId}">
+            <option value="">Todos os bairros</option>
+            <option th:each="b : ${bairros}" th:value="${b.id}" th:text="${b.nome}"></option>
+        </select>
+        <input type="number" th:field="*{precoMax}" min="0" step="1" placeholder="Preço até (R$)">
+        <label class="check"><input type="checkbox" th:field="*{gratuito}"> Só gratuitos</label>
+        <button type="submit" class="botao">Filtrar</button>
+    </form>
+
+    <p class="vazio" th:if="${pagina.empty}">Nenhum evento encontrado com esses filtros.</p>
+
+    <section class="grade">
+        <!-- th:block não gera HTML; th:replace roda antes de th:each, por isso ficam separados -->
+        <th:block th:each="evento : ${pagina.content}">
+            <article th:replace="~{fragments/evento-card :: card(${evento})}"></article>
+        </th:block>
+    </section>
+
+    <nav class="paginacao" th:if="${pagina.totalPages > 1}">
+        <a th:if="${pagina.hasPrevious()}"
+           th:href="@{/eventos(periodo=${filtro.periodo}, q=${filtro.q}, categoriaId=${filtro.categoriaId},
+                    bairroId=${filtro.bairroId}, precoMax=${filtro.precoMax}, gratuito=${filtro.gratuito},
+                    pagina=${pagina.number - 1})}">‹ Anterior</a>
+        <span th:text="|Página ${pagina.number + 1} de ${pagina.totalPages}|"></span>
+        <a th:if="${pagina.hasNext()}"
+           th:href="@{/eventos(periodo=${filtro.periodo}, q=${filtro.q}, categoriaId=${filtro.categoriaId},
+                    bairroId=${filtro.bairroId}, precoMax=${filtro.precoMax}, gratuito=${filtro.gratuito},
+                    pagina=${pagina.number + 1})}">Próxima ›</a>
+    </nav>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

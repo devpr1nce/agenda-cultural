@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${eventoId} ? 'Editar evento' : 'Novo evento')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container estreito">
+    <h1 th:text="${eventoId} ? 'Editar evento' : 'Novo evento'">Novo evento</h1>
+
+    <p class="alerta erro" th:if="${#lists.isEmpty(locais)}">
+        Você precisa de um local ativo antes de criar eventos.
+        <a th:href="@{/organizador/locais/novo}">Cadastrar local</a>
+    </p>
+
+        <form th:action="${eventoId} ? @{/organizador/eventos/{id}(id=${eventoId})} : @{/organizador/eventos}"
+          th:object="${form}" method="post" class="formulario" novalidate>
+        <!-- Erros que não são de um campo só (regras de negócio). Precisa ficar dentro do th:object -->
+        <p class="alerta erro" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+        <label>Título
+            <input type="text" th:field="*{titulo}" th:errorclass="invalido">
+            <small class="erro-campo" th:errors="*{titulo}"></small>
+        </label>
+        <div class="linha">
+            <label>Local
+                <select th:field="*{localId}" th:errorclass="invalido">
+                    <option value="">Escolha</option>
+                    <option th:each="l : ${locais}" th:value="${l.id}" th:text="${l.nome}"></option>
+                </select>
+                <small class="erro-campo" th:errors="*{localId}"></small>
+            </label>
+            <label>Categoria
+                <select th:field="*{categoriaId}" th:errorclass="invalido">
+                    <option value="">Escolha</option>
+                    <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"></option>
+                </select>
+                <small class="erro-campo" th:errors="*{categoriaId}"></small>
+            </label>
+        </div>
+        <div class="linha">
+            <label>Início
+                <input type="datetime-local" th:field="*{inicio}" th:errorclass="invalido">
+                <small class="erro-campo" th:errors="*{inicio}"></small>
+            </label>
+            <label>Fim
+                <input type="datetime-local" th:field="*{fim}" th:errorclass="invalido">
+                <small class="erro-campo" th:errors="*{fim}"></small>
+            </label>
+        </div>
+        <div class="linha">
+            <label class="check"><input type="checkbox" th:field="*{gratuito}"> Entrada gratuita</label>
+            <label>Preço mínimo (R$)
+                <input type="number" step="0.01" min="0" th:field="*{precoMinimo}" th:errorclass="invalido">
+                <small class="erro-campo" th:errors="*{precoMinimo}"></small>
+            </label>
+            <label>Classificação
+                <select th:field="*{classificacaoEtaria}">
+                    <option th:each="c : ${classificacoes}" th:value="${c}" th:text="${c.descricao}"></option>
+                </select>
+            </label>
+        </div>
+        <label>URL da imagem de capa
+            <input type="url" th:field="*{imagemCapaUrl}" placeholder="https://..." th:errorclass="invalido">
+            <small class="erro-campo" th:errors="*{imagemCapaUrl}"></small>
+        </label>
+        <label>Descrição
+            <textarea th:field="*{descricao}" rows="6"></textarea>
+        </label>
+        <div class="acoes-form">
+            <button type="submit" class="botao">Salvar</button>
+            <a th:href="@{/organizador/eventos}">Voltar</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>
