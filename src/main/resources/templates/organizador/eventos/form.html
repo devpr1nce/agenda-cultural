@@ -58,7 +58,7 @@
             </label>
         </div>
         <label>URL da imagem de capa
-            <input type="url" th:field="*{imagemCapaUrl}" placeholder="https://..." th:errorclass="invalido">
+            <input type="text" th:field="*{imagemCapaUrl}" placeholder="https://... ou /img/eventos/festa.svg" th:errorclass="invalido">
             <small class="erro-campo" th:errors="*{imagemCapaUrl}"></small>
         </label>
         <label>Descrição

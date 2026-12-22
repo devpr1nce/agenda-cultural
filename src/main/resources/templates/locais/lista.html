@@ -4,21 +4,26 @@
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 <main class="container">
-    <h1>Locais</h1>
-    <form th:action="@{/locais}" method="get" class="filtros">
-        <select name="bairroId" onchange="this.form.submit()">
-            <option value="">Todos os bairros</option>
-            <option th:each="b : ${bairros}" th:value="${b.id}" th:text="${b.nome}"
-                    th:selected="${b.id == bairroId}"></option>
-        </select>
-        <noscript><button type="submit" class="botao">Filtrar</button></noscript>
-    </form>
+    <div class="titulo-acoes">
+        <h1>Locais</h1>
+        <form th:action="@{/locais}" method="get">
+            <select name="bairroId" onchange="this.form.submit()" aria-label="Bairro">
+                <option value="">Todos os bairros</option>
+                <option th:each="b : ${bairros}" th:value="${b.id}" th:text="${b.nome}"
+                        th:selected="${b.id == bairroId}"></option>
+            </select>
+            <noscript><button type="submit" class="botao">Filtrar</button></noscript>
+        </form>
+    </div>
 
-    <p class="vazio" th:if="${#lists.isEmpty(locais)}">Nenhum local cadastrado ainda.</p>
+    <p class="vazio" th:if="${#lists.isEmpty(locais)}">Nenhum local encontrado.</p>
     <ul class="lista-locais">
         <li th:each="local : ${locais}">
-            <a th:href="@{/locais/{slug}(slug=${local.slug})}" th:text="${local.nome}">Bar X</a>
-            <span class="muted" th:text="${local.bairro.nome}">Centro</span>
+            <a th:href="@{/locais/{slug}(slug=${local.slug})}">
+                <span class="muted" th:text="${local.bairro.nome}">Centro</span>
+                <strong th:text="${local.nome}">Bar X</strong>
+                <span th:text="${#strings.abbreviate(local.descricao, 140)}">Descrição</span>
+            </a>
         </li>
     </ul>
 </main>

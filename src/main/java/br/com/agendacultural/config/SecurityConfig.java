@@ -19,7 +19,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/eventos/**", "/locais/**",
-                        "/login", "/registro", "/css/**", "/error").permitAll()
+                        "/login", "/registro", "/css/**", "/fonts/**", "/img/**", "/error").permitAll()
                 .requestMatchers("/organizador/**").hasAnyRole("ORGANIZADOR", "ADMIN")
                 .anyRequest().authenticated())
             .formLogin(form -> form

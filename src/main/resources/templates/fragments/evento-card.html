@@ -1,20 +1,35 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<article th:fragment="card(evento)" class="card">
+<article th:fragment="card(evento)" class="card" th:classappend="${evento.status.name() == 'CANCELADO'} ? 'cancelado'">
     <a th:href="@{/eventos/{slug}(slug=${evento.slug})}" class="card-link">
-        <div class="capa" th:style="${evento.imagemCapaUrl != null and !#strings.isEmpty(evento.imagemCapaUrl)}
-                ? |background-image: url('${evento.imagemCapaUrl}')| : ''"></div>
+        <div th:replace="~{fragments/evento-card :: capa(${evento})}"></div>
         <div class="card-corpo">
-            <span class="etiqueta" th:text="${evento.categoria.nome}">Categoria</span>
-            <span class="etiqueta cancelado" th:if="${evento.status.name() == 'CANCELADO'}">Cancelado</span>
-            <h3 th:text="${evento.titulo}">Título</h3>
-            <p class="data" th:text="${@formatadorDatas.formatar(evento.inicio)}">sex, 27/12 às 20:00</p>
-            <p class="local" th:text="${evento.local.nome}">Local</p>
-            <p class="preco" th:text="${evento.gratuito} ? 'Gratuito'
-                    : |A partir de R$ ${#numbers.formatDecimal(evento.precoMinimo, 1, 'POINT', 2, 'COMMA')}|">R$ 20,00</p>
+            <p class="data">
+                <span th:text="${@formatadorDatas.diaDaSemana(evento.inicio)}">sáb</span>
+                <strong th:text="${@formatadorDatas.dia(evento.inicio)}">27</strong>
+                <span th:text="${@formatadorDatas.mes(evento.inicio)}">dez</span>
+            </p>
+            <div class="card-texto">
+                <h2 th:text="${evento.titulo}">Título</h2>
+                <p th:text="${@formatadorDatas.horario(evento.inicio, evento.fim)}">20:00 às 23:00</p>
+                <p th:text="${evento.local.nome}">Local</p>
+                <p th:text="${evento.local.bairro.nome}">Bairro</p>
+                <p class="preco" th:if="${evento.status.name() != 'CANCELADO'}"
+                   th:text="${evento.gratuito} ? 'Gratuito'
+                        : |A partir de R$ ${#numbers.formatDecimal(evento.precoMinimo, 1, 'POINT', 2, 'COMMA')}|">R$ 20,00</p>
+            </div>
         </div>
     </a>
 </article>
+
+<!-- Sem imagem cadastrada, a capa vira um cartaz com a cor e o nome da categoria -->
+<div th:fragment="capa(evento)" class="capa" th:classappend="|cat-${evento.categoria.slug}|">
+    <img th:if="${!#strings.isEmpty(evento.imagemCapaUrl)}" th:src="@{${evento.imagemCapaUrl}}" alt="" loading="lazy">
+    <span th:if="${#strings.isEmpty(evento.imagemCapaUrl)}" class="capa-texto" aria-hidden="true"
+          th:text="${evento.categoria.nome}">Categoria</span>
+    <span class="selo" th:text="${evento.categoria.nome}">Categoria</span>
+    <span class="selo selo-cancelado" th:if="${evento.status.name() == 'CANCELADO'}">Cancelado</span>
+</div>
 </body>
 </html>

@@ -45,6 +45,12 @@ docker compose up -d db
 
 Eles são criados ao iniciar no perfil `dev`. Em produção, desative esse perfil.
 
+O perfil `dev` também cria locais e eventos **fictícios**, com datas calculadas a partir de hoje. Eventos que já passaram ganham uma nova data ao reiniciar a aplicação. Para começar com a agenda vazia, use `app.dev.criar-eventos-demo: false`.
+
+Para trocar o título da página inicial, ajuste `app.onde` em `application.yml` (ex.: `em Recife`).
+
+As ilustrações em `static/img` foram feitas para este projeto. As fontes em `static/fonts` usam a licença SIL OFL 1.1.
+
 ## Testes
 
 ```bash

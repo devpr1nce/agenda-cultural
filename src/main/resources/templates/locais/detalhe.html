@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head(${local.nome})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
-<main class="container detalhe">
+<main class="container">
     <h1 th:text="${local.nome}">Bar X</h1>
     <p class="muted">
         <span th:text="${local.endereco}"></span> · <span th:text="${local.bairro.nome}"></span>
@@ -18,14 +18,11 @@
 
     <h2>Próximos eventos</h2>
     <p class="vazio" th:if="${#lists.isEmpty(eventos)}">Nenhum evento programado.</p>
-    <ul class="lista-eventos">
-        <li th:each="e : ${eventos}">
-            <a th:href="@{/eventos/{slug}(slug=${e.slug})}" th:text="${e.titulo}">Show</a>
-            <span class="muted" th:text="${@formatadorDatas.formatar(e.inicio)}"></span>
-            <span class="etiqueta" th:text="${e.categoria.nome}"></span>
-            <span class="etiqueta cancelado" th:if="${e.status.name() == 'CANCELADO'}">Cancelado</span>
-        </li>
-    </ul>
+    <section class="grade">
+        <th:block th:each="evento : ${eventos}">
+            <article th:replace="~{fragments/evento-card :: card(${evento})}"></article>
+        </th:block>
+    </section>
 </main>
 <footer th:replace="~{fragments/layout :: rodape}"></footer>
 </body>

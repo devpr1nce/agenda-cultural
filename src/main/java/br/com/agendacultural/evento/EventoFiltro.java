@@ -25,6 +25,12 @@ public class EventoFiltro {
     public void setPrecoMax(BigDecimal precoMax) { this.precoMax = precoMax; }
     public String getQ() { return q; }
     public void setQ(String q) { this.q = q; }
+    /** Algum filtro além do padrão? Usado para mostrar o link "Limpar filtros". */
+    public boolean isAtivo() {
+        return periodo != Periodo.PROXIMOS || categoriaId != null || bairroId != null
+                || gratuito || precoMax != null || (q != null && !q.isBlank());
+    }
+
     public int getPagina() { return pagina; }
     public void setPagina(int pagina) { this.pagina = Math.max(0, pagina); }
 }

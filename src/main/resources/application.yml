@@ -30,5 +30,7 @@ server:
 app:
   # Fuso usado só na apresentação. No banco tudo fica em UTC.
   zona: America/Sao_Paulo
+  # Completa o título "O que fazer ...". Ex.: "em Recife", "no Rio de Janeiro".
+  onde: na cidade
   paginacao:
     tamanho: 12
