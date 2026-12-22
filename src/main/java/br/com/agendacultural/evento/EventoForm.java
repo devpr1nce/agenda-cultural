@@ -49,7 +49,8 @@ public class EventoForm {
     private ClassificacaoEtaria classificacaoEtaria = ClassificacaoEtaria.LIVRE;
 
     @Size(max = 300)
-    @Pattern(regexp = "^$|^https?://.+", message = "A imagem deve ser uma URL http:// ou https://")
+    @Pattern(regexp = "^$|^https?://.+|^/img/.+",
+            message = "Use uma URL http:// ou https://, ou uma imagem do projeto em /img/")
     private String imagemCapaUrl;
 
     public Long getLocalId() { return localId; }
