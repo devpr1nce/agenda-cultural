@@ -216,13 +216,14 @@ public class EventosDemoDev implements ApplicationRunner {
     }
 
     private Map<String, Local> garantirLocais(UsuarioLogado organizador) {
-        // Pelo slug, que não muda quando o local é renomeado na tela.
-        Map<String, Local> existentes = localService.listarDoUsuario(organizador).stream()
-                .collect(Collectors.toMap(Local::getSlug, Function.identity()));
+        List<Local> existentes = localService.listarDoUsuario(organizador);
         List<Bairro> todosBairros = bairros.findAllByOrderByNomeAsc();
         return LOCAIS.stream().collect(Collectors.toMap(LocalDemo::nome, demo -> {
-            Local existente = existentes.get(SlugUtil.gerar(demo.nome()));
-            return existente != null ? existente : localService.criar(formulario(demo, todosBairros), organizador);
+            // Pelo slug, que não muda quando o local é renomeado na tela. O sufixo numérico
+            // aparece quando outro organizador já usava o mesmo nome (ex.: galpao-27-2).
+            String slug = SlugUtil.gerar(demo.nome()) + "(-\\d+)?";
+            return existentes.stream().filter(l -> l.getSlug().matches(slug)).findFirst()
+                    .orElseGet(() -> localService.criar(formulario(demo, todosBairros), organizador));
         }));
     }
 

@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -33,12 +34,22 @@ class EventosDemoIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired EventosDemoDev demo;
     @Autowired EventoRepository eventos;
+    @Autowired JdbcTemplate jdbc;
 
     @Test
     void reiniciarNaoDuplicaEventos() {
         long antes = eventos.count();
         demo.run(null);
         assertThat(antes).isPositive();
+        assertThat(eventos.count()).isEqualTo(antes);
+    }
+
+    @Test
+    void reconheceLocalDemoQueGanhouSufixoNoSlug() {
+        // Acontece quando outro organizador já usava o nome: o slug vira galpao-27-2
+        jdbc.update("UPDATE local SET slug = 'galpao-27-2' WHERE slug = 'galpao-27'");
+        long antes = eventos.count();
+        demo.run(null);
         assertThat(eventos.count()).isEqualTo(antes);
     }
 
