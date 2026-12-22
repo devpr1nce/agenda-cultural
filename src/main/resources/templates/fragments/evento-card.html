@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<article th:fragment="card(evento)" class="card">
+    <a th:href="@{/eventos/{slug}(slug=${evento.slug})}" class="card-link">
+        <div class="capa" th:style="${evento.imagemCapaUrl != null and !#strings.isEmpty(evento.imagemCapaUrl)}
+                ? |background-image: url('${evento.imagemCapaUrl}')| : ''"></div>
+        <div class="card-corpo">
+            <span class="etiqueta" th:text="${evento.categoria.nome}">Categoria</span>
+            <span class="etiqueta cancelado" th:if="${evento.status.name() == 'CANCELADO'}">Cancelado</span>
+            <h3 th:text="${evento.titulo}">Título</h3>
+            <p class="data" th:text="${@formatadorDatas.formatar(evento.inicio)}">sex, 27/12 às 20:00</p>
+            <p class="local" th:text="${evento.local.nome}">Local</p>
+            <p class="preco" th:text="${evento.gratuito} ? 'Gratuito'
+                    : |A partir de R$ ${#numbers.formatDecimal(evento.precoMinimo, 1, 'POINT', 2, 'COMMA')}|">R$ 20,00</p>
+        </div>
+    </a>
+</article>
+</body>
+</html>

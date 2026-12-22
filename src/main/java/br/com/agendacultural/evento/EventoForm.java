@@ -1,0 +1,75 @@
+package br.com.agendacultural.evento;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import org.springframework.format.annotation.DateTimeFormat;
+
+/**
+ * Bean Validation cuida do formato (campo vazio, tamanho, número negativo).
+ * Regras que envolvem mais de um campo ficam na entidade Evento.
+ */
+public class EventoForm {
+
+    /** Formato enviado pelo <input type="datetime-local">. */
+    public static final String FORMATO_DATA_HORA = "yyyy-MM-dd'T'HH:mm";
+
+    @NotNull(message = "Escolha o local")
+    private Long localId;
+
+    @NotNull(message = "Escolha a categoria")
+    private Long categoriaId;
+
+    @NotBlank(message = "Informe o título")
+    @Size(max = 150)
+    private String titulo;
+
+    @Size(max = 5000)
+    private String descricao;
+
+    @NotNull(message = "Informe o início")
+    @DateTimeFormat(pattern = FORMATO_DATA_HORA)
+    private LocalDateTime inicio;
+
+    @NotNull(message = "Informe o fim")
+    @DateTimeFormat(pattern = FORMATO_DATA_HORA)
+    private LocalDateTime fim;
+
+    private boolean gratuito;
+
+    @DecimalMin(value = "0", message = "O preço não pode ser negativo")
+    private BigDecimal precoMinimo;
+
+    @NotNull(message = "Escolha a classificação etária")
+    private ClassificacaoEtaria classificacaoEtaria = ClassificacaoEtaria.LIVRE;
+
+    @Size(max = 300)
+    @Pattern(regexp = "^$|^https?://.+", message = "A imagem deve ser uma URL http:// ou https://")
+    private String imagemCapaUrl;
+
+    public Long getLocalId() { return localId; }
+    public void setLocalId(Long localId) { this.localId = localId; }
+    public Long getCategoriaId() { return categoriaId; }
+    public void setCategoriaId(Long categoriaId) { this.categoriaId = categoriaId; }
+    public String getTitulo() { return titulo; }
+    public void setTitulo(String titulo) { this.titulo = titulo; }
+    public String getDescricao() { return descricao; }
+    public void setDescricao(String descricao) { this.descricao = descricao; }
+    public LocalDateTime getInicio() { return inicio; }
+    public void setInicio(LocalDateTime inicio) { this.inicio = inicio; }
+    public LocalDateTime getFim() { return fim; }
+    public void setFim(LocalDateTime fim) { this.fim = fim; }
+    public boolean isGratuito() { return gratuito; }
+    public void setGratuito(boolean gratuito) { this.gratuito = gratuito; }
+    public BigDecimal getPrecoMinimo() { return precoMinimo; }
+    public void setPrecoMinimo(BigDecimal precoMinimo) { this.precoMinimo = precoMinimo; }
+    public ClassificacaoEtaria getClassificacaoEtaria() { return classificacaoEtaria; }
+    public void setClassificacaoEtaria(ClassificacaoEtaria c) { this.classificacaoEtaria = c; }
+    public String getImagemCapaUrl() { return imagemCapaUrl; }
+    public void setImagemCapaUrl(String imagemCapaUrl) { this.imagemCapaUrl = imagemCapaUrl; }
+}

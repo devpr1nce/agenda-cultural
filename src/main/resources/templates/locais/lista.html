@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Locais')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <h1>Locais</h1>
+    <form th:action="@{/locais}" method="get" class="filtros">
+        <select name="bairroId" onchange="this.form.submit()">
+            <option value="">Todos os bairros</option>
+            <option th:each="b : ${bairros}" th:value="${b.id}" th:text="${b.nome}"
+                    th:selected="${b.id == bairroId}"></option>
+        </select>
+        <noscript><button type="submit" class="botao">Filtrar</button></noscript>
+    </form>
+
+    <p class="vazio" th:if="${#lists.isEmpty(locais)}">Nenhum local cadastrado ainda.</p>
+    <ul class="lista-locais">
+        <li th:each="local : ${locais}">
+            <a th:href="@{/locais/{slug}(slug=${local.slug})}" th:text="${local.nome}">Bar X</a>
+            <span class="muted" th:text="${local.bairro.nome}">Centro</span>
+        </li>
+    </ul>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

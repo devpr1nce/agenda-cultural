@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Criar conta')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container estreito">
+    <h1>Criar conta</h1>
+    <form th:action="@{/registro}" th:object="${form}" method="post" class="formulario" novalidate>
+        <label>Nome
+            <input type="text" th:field="*{nome}" th:errorclass="invalido">
+            <small class="erro-campo" th:errors="*{nome}"></small>
+        </label>
+        <label>E-mail
+            <input type="email" th:field="*{email}" th:errorclass="invalido">
+            <small class="erro-campo" th:errors="*{email}"></small>
+        </label>
+        <label>Senha
+            <input type="password" th:field="*{senha}" th:errorclass="invalido">
+            <small class="erro-campo" th:errors="*{senha}"></small>
+        </label>
+        <button type="submit" class="botao">Criar conta</button>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

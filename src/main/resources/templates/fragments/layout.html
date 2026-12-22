@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!-- Fragmentos reaproveitados por todas as páginas: th:replace="~{fragments/layout :: head('Título')}" -->
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Agenda Cultural'">Agenda Cultural</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+<header th:fragment="navbar" class="topo">
+    <div class="container topo-conteudo">
+        <a class="marca" th:href="@{/eventos}">Agenda Cultural</a>
+        <nav>
+            <a th:href="@{/eventos}">Eventos</a>
+            <a th:href="@{/locais}">Locais</a>
+            <th:block sec:authorize="hasAnyRole('ORGANIZADOR','ADMIN')">
+                <a th:href="@{/organizador/eventos}">Meus eventos</a>
+                <a th:href="@{/organizador/locais}">Meus locais</a>
+            </th:block>
+            <th:block sec:authorize="isAnonymous()">
+                <a th:href="@{/login}">Entrar</a>
+                <a class="botao botao-pequeno" th:href="@{/registro}">Criar conta</a>
+            </th:block>
+            <th:block sec:authorize="isAuthenticated()">
+                <span class="usuario" sec:authentication="principal.nome">Fulano</span>
+                <!-- Logout é POST: o Thymeleaf injeta o token CSRF sozinho -->
+                <form th:action="@{/logout}" method="post" class="inline">
+                    <button type="submit" class="link">Sair</button>
+                </form>
+            </th:block>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="mensagens">
+    <p class="alerta sucesso" th:if="${sucesso}" th:text="${sucesso}"></p>
+    <p class="alerta erro" th:if="${erro}" th:text="${erro}"></p>
+</div>
+
+<footer th:fragment="rodape" class="rodape">
+    <div class="container">Agenda Cultural da Cidade · projeto de portfólio</div>
+</footer>
+</body>
+</html>
