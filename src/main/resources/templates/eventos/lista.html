@@ -4,6 +4,8 @@
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 <section class="cartaz">
+    <img class="cena" th:src="@{/img/abertura.svg}" width="800" height="600"
+         alt="Bonecos gigantes, sombrinhas de frevo e o casario de Olinda ao lado do mar de Maceió, com jangada, coqueiro e farol">
     <div class="container">
         <h1 th:text="|O que fazer ${@environment.getProperty('app.onde')}|">O que fazer na cidade</h1>
 

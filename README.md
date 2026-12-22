@@ -47,7 +47,7 @@ Eles são criados ao iniciar no perfil `dev`. Em produção, desative esse perfi
 
 O perfil `dev` também cria locais e eventos **fictícios**, com datas calculadas a partir de hoje. Eventos que já passaram ganham uma nova data ao reiniciar a aplicação. Para começar com a agenda vazia, use `app.dev.criar-eventos-demo: false`.
 
-Para trocar o título da página inicial, ajuste `app.onde` em `application.yml` (ex.: `em Recife`).
+Para trocar o título da página inicial, ajuste `app.onde` em `application.yml` (ex.: `em Olinda`). Os bairros são os de Maceió, definidos na migration `V7`.
 
 As ilustrações em `static/img` foram feitas para este projeto. As fontes em `static/fonts` usam a licença SIL OFL 1.1.
 

@@ -1,4 +1,4 @@
-/* Estilo próprio e enxuto, sem framework CSS. Inspiração: cartazes de rua e bandeirinhas. */
+/* Estilo próprio e enxuto, sem framework CSS. Inspiração: o carnaval de Olinda e o mar de Maceió. */
 @font-face { font-family: "Big Shoulders"; src: url("../fonts/big-shoulders-display-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Instrument Sans"; src: url("../fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
@@ -8,7 +8,8 @@
     --papel: #ffffff;
     --fundo: #f3f4f8;
     --linha: #d9dbe6;
-    --amarelo: #ffd21f;
+    --laranja: #ff8f2e;
+    --areia: #ffe3b0;
     --azul: #2f4bff;
     --sucesso: #00664a;
     --erro: #b3230f;
@@ -72,19 +73,30 @@ input[type="checkbox"] { accent-color: var(--tinta); width: 1.1rem; height: 1.1r
 label.check { flex-direction: row !important; display: flex; align-items: center; gap: .5rem; font-weight: 500; }
 .acoes-form { display: flex; gap: 1rem; align-items: center; }
 
-/* Abertura da agenda: faixa amarela com bandeirinhas */
-.cartaz { background: var(--amarelo) url("../img/bandeirinhas.svg") repeat-x center top; padding: 6.5rem 0 2rem; }
-.cartaz h1 { font-size: clamp(3.2rem, 10vw, 7rem); font-weight: 900; line-height: .88; margin-bottom: 1.8rem; }
+/* Abertura da agenda: ladeira de Olinda descendo até o mar de Maceió.
+   A faixa de areia do fundo continua a areia do desenho até a borda esquerda. */
+.cartaz {
+    --cena: min(53vw, 860px);
+    position: relative; min-height: calc(var(--cena) * .75); display: flex; align-items: center;
+    padding: 2.5rem 0 calc(var(--cena) * .055 + 1.5rem);
+    background:
+        linear-gradient(var(--areia), var(--areia)) bottom / 100% calc(var(--cena) * .055) no-repeat,
+        url("../img/confete.svg") left top / 480px,
+        var(--laranja);
+}
+.cena { position: absolute; right: 0; bottom: 0; width: var(--cena); height: auto; display: block; background: var(--laranja); }
+.cartaz .filtros, .cartaz h1 { max-width: min(38vw, 560px); }
+.cartaz h1 { font-size: clamp(3.4rem, 8vw, 7rem); font-weight: 900; line-height: .9; margin-bottom: 1.6rem; }
 .filtros { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-.busca { display: flex; gap: .5rem; max-width: 680px; }
+.busca { display: flex; gap: .5rem; }
 .busca input { flex: 1; width: 100%; font-size: 1.1rem; padding: .85rem 1.1rem; }
 .cartaz input, .cartaz select { border: 2px solid var(--tinta); }
 .periodos, .refinar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.refinar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .refinar .check { padding: 0 .5rem; }
-.refinar input[type="number"] { width: 10rem; }
 .chip input { position: absolute; opacity: 0; pointer-events: none; }
 .chip span { display: block; padding: .45rem 1.1rem; border: 2px solid var(--tinta); border-radius: 999px; font-weight: 600; cursor: pointer; }
-.chip span:hover { background: #ffe57a; }
+.chip span:hover { background: #ffb163; }
 .chip input:checked + span { background: var(--tinta); color: #fff; }
 .chip input:focus-visible + span { outline: 3px solid var(--azul); outline-offset: 2px; }
 
@@ -102,7 +114,7 @@ label.check { flex-direction: row !important; display: flex; align-items: center
 .card.cancelado .capa img { filter: grayscale(1); opacity: .55; }
 .card.cancelado h2 { text-decoration: line-through; }
 
-.capa { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--cor, var(--amarelo)); color: var(--sobre, var(--tinta)); }
+.capa { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--cor, var(--laranja)); color: var(--sobre, var(--tinta)); }
 .capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .capa-texto { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.5rem; text-align: center; font: 900 3.4rem/.9 var(--titulo); }
 .capa-texto + .selo { display: none; }
@@ -140,7 +152,7 @@ label.check { flex-direction: row !important; display: flex; align-items: center
 .lista-locais { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.2rem; }
 .lista-locais a { display: flex; flex-direction: column; gap: .3rem; height: 100%; padding: 1.3rem; background: var(--papel); border-radius: var(--raio); color: inherit; text-decoration: none; }
 .lista-locais strong { font: 800 1.9rem/1 var(--titulo); }
-.lista-locais a:hover { background: var(--amarelo); }
+.lista-locais a:hover { background: var(--areia); }
 .lista-locais a:hover .muted { color: var(--tinta); }
 
 /* Tabelas do painel */
@@ -154,10 +166,13 @@ label.check { flex-direction: row !important; display: flex; align-items: center
 .status.publicado { background: #d3f3e7; color: var(--sucesso); }
 .status.cancelado { background: #ffe1db; color: var(--erro); }
 
+@media (max-width: 960px) {
+    .cartaz { display: block; min-height: 0; padding: 0 0 1.8rem; background: var(--laranja); }
+    .cartaz .filtros, .cartaz h1 { max-width: none; }
+    .cena { position: static; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; object-position: bottom; margin-bottom: 1.5rem; }
+}
+
 @media (max-width: 760px) {
-    .cartaz { background-size: 340px auto; padding: 4.8rem 0 1.5rem; }
-    .refinar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .refinar select, .refinar input[type="number"] { width: 100%; }
     .detalhe { grid-template-columns: 1fr; gap: 1.5rem; }
     .tabela { display: block; overflow-x: auto; }
 }
