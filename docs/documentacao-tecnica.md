@@ -1,0 +1,138 @@
+# Documentação técnica
+
+Material de consulta para rodar, testar e entender o projeto. A apresentação está no [README](../README.md).
+
+- [Como rodar](#como-rodar)
+- [Usuários de demonstração](#usuários-de-demonstração)
+- [Publicar o primeiro evento](#publicar-o-primeiro-evento)
+- [Configuração](#configuração)
+- [Testes](#testes)
+- [Stack](#stack)
+- [Estrutura](#estrutura)
+- [Decisões de arquitetura](#decisões-de-arquitetura)
+- [Roadmap](#roadmap)
+
+## Como rodar
+
+### Com Docker (mais simples)
+
+Sobe o banco e a aplicação. Só precisa do Docker.
+
+```bash
+docker compose up --build
+```
+
+Acesse http://localhost:8080.
+
+### Pela IDE ou terminal
+
+Precisa do Java 21 e do Docker. Suba só o banco e rode a aplicação com o Maven Wrapper:
+
+```bash
+docker compose up -d db
+./mvnw spring-boot:run
+```
+
+No Prompt de Comando do Windows, use `mvnw.cmd spring-boot:run`. Na IDE, execute a classe `AgendaCulturalApplication`.
+
+### Parar e recomeçar
+
+```bash
+docker compose down      # para tudo e mantém os dados
+docker compose down -v   # para tudo e apaga os dados do banco
+```
+
+## Usuários de demonstração
+
+| E-mail | Senha | Papel |
+| --- | --- | --- |
+| admin@agenda.local | senha123 | ADMIN |
+| organizador@agenda.local | senha123 | ORGANIZADOR |
+
+Eles são criados ao iniciar no perfil `dev`, que é o padrão. Servem só para uso local: em produção, defina outro perfil em `SPRING_PROFILES_ACTIVE`.
+
+Quem se cadastra pela tela recebe o papel USUARIO, que ainda não dá acesso à área do organizador.
+
+## Publicar o primeiro evento
+
+A agenda começa vazia. Para ver o fluxo completo:
+
+1. Entre com `organizador@agenda.local`.
+2. Cadastre um local.
+3. Crie um evento nesse local, com data futura. Ele nasce como rascunho.
+4. Publique o evento. Ele passa a aparecer na agenda pública.
+
+## Configuração
+
+| Variável | Uso | Padrão |
+| --- | --- | --- |
+| `DB_NAME` | Nome do banco (docker compose) | `agenda` |
+| `DB_USER` | Usuário do banco | `agenda` |
+| `DB_PASSWORD` | Senha do banco | `agenda` |
+| `DB_URL` | Endereço JDBC, ao rodar sem o compose | `jdbc:postgresql://localhost:5432/agenda` |
+| `SENHA_DEMO` | Senha dos usuários de demonstração, ao rodar sem o compose | `senha123` |
+| `SPRING_PROFILES_ACTIVE` | Perfil do Spring, ao rodar sem o compose | `dev` |
+
+O docker compose lê `DB_NAME`, `DB_USER` e `DB_PASSWORD` de um arquivo `.env`. Use o [`.env.example`](../.env.example) como modelo.
+
+## Testes
+
+```bash
+./mvnw verify
+```
+
+São 18 testes: 13 unitários e 5 de integração. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+
+## Stack
+
+| Camada | Tecnologia |
+| --- | --- |
+| Linguagem | Java 21 |
+| Framework | Spring Boot 3.5 (Web, Validation, Data JPA) |
+| Telas | Thymeleaf + CSS próprio |
+| Segurança | Spring Security com login por sessão e CSRF |
+| Banco | PostgreSQL 16 |
+| Migrations | Flyway |
+| Testes | JUnit 5, Mockito, Testcontainers |
+| Infra | Docker, docker-compose, GitHub Actions |
+
+## Estrutura
+
+```text
+br.com.agendacultural
+├── config/      segurança, fuso horário, relógio, dados de demonstração
+├── shared/      exceções e utilitários (slug)
+├── usuario/     cadastro, login e usuário logado
+├── catalogo/    bairros e categorias
+├── local/       CRUD de locais (público + área do organizador)
+└── evento/      CRUD de eventos, filtros da agenda e ciclo de status
+```
+
+As migrations ficam em `src/main/resources/db/migration`. Elas já criam as tabelas de favoritos, seguidores, séries de eventos e auditoria, que ainda não têm tela nem regra na aplicação.
+
+## Decisões de arquitetura
+
+Toda decisão tem um ganho e um custo.
+
+| Decisão | Vantagem | Custo |
+| --- | --- | --- |
+| **Organização por domínio:** cada pacote reúne entidade, repositório, service e controller do seu assunto. | Uma mudança em eventos fica quase toda em um só pacote. | Os pacotes dependem uns dos outros, e é preciso cuidar dessas ligações. |
+| **Telas no servidor com Thymeleaf** | Um só projeto para desenvolver, testar e publicar. | Não há API REST para um aplicativo ou front-end separado consumir. |
+| **Login por sessão com CSRF** | Combina com telas no servidor e dispensa guardar token no navegador. | A sessão fica na memória do servidor, o que dificulta usar várias instâncias. |
+| **Datas em UTC:** o banco guarda `timestamptz`, e o fuso `America/Sao_Paulo` entra só na leitura do formulário e na tela. | Os horários não dependem do fuso do servidor. | Toda entrada e saída de data precisa passar pela conversão. |
+| **Regras na entidade:** `Evento` valida período, preço e transições de status. | A regra fica em um só lugar e é testada sem banco. | A entidade cresce junto com as regras. |
+| **Regra de posse:** além do papel exigido na rota, o service confere o dono do registro. | Um organizador não altera dados de outro. | Cada operação nova precisa lembrar dessa conferência. |
+| **Exclusão lógica:** locais são desativados e eventos publicados são cancelados. | O histórico é preservado. | As consultas públicas precisam filtrar o que está inativo. |
+| **Filtros com `Specification`** | Os filtros se combinam sem um método para cada combinação. | O código é menos direto de ler que um método `findBy`. |
+| **`@EntityGraph` nas listagens** | Evita uma consulta extra por evento (N+1). | É preciso manter a lista de relações carregadas em dia com a tela. |
+
+## Roadmap
+
+- [x] Esqueleto, migrations do MVP, login por sessão
+- [x] CRUD de locais e eventos, agenda com filtros e paginação
+- [ ] Job que encerra eventos passados
+- [ ] Eventos recorrentes (geração das ocorrências)
+- [ ] Revisão de segurança para produção
+- [ ] Deploy público
+- [ ] Favoritos e seguir locais
+- [ ] Solicitação de perfil organizador e moderação pelo admin

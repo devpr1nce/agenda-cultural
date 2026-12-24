@@ -1,86 +1,65 @@
 # Agenda Cultural da Cidade
 
-Plataforma onde bares, pubs, restaurantes e casas de show publicam seus eventos e o público descobre o que fazer na cidade, com filtros por data, categoria, bairro e preço.
+[![CI](https://github.com/devpr1nce/agenda-cultural/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devpr1nce/agenda-cultural/actions/workflows/ci.yml)
 
-Projeto de portfólio em **Java 21 + Spring Boot 3**, com telas renderizadas no servidor via **Thymeleaf**.
+Aplicação web em que bares, teatros e casas de show publicam seus eventos e o público descobre o que fazer na cidade. A ideia nasceu em Maceió, a partir de um uso real: reunir em um só lugar a programação dos empreendimentos locais.
 
-## Stack
+É um projeto de portfólio com foco em **back-end Java**, em desenvolvimento e ainda sem versão publicada online.
 
-| Camada | Tecnologia |
-| --- | --- |
-| Linguagem | Java 21 |
-| Framework | Spring Boot 3.5 (Web, Validation, Data JPA) |
-| Telas | Thymeleaf + CSS próprio |
-| Segurança | Spring Security com login por sessão e CSRF |
-| Banco | PostgreSQL 16 |
-| Migrations | Flyway |
-| Testes | JUnit 5, Mockito, Testcontainers |
-| Infra | Docker, docker-compose, GitHub Actions |
+**Stack:** Java 21 · Spring Boot 3.5 · Spring Security · Spring Data JPA · PostgreSQL 16 · Flyway · Thymeleaf · JUnit 5 · Testcontainers · Docker · GitHub Actions
+
+## O que já funciona
+
+- **Agenda pública** com paginação, busca por texto e filtros por data, categoria, bairro e preço. Buscar "forro" encontra "Forró".
+- **Área do organizador** para cadastrar locais e criar, editar, publicar e cancelar eventos.
+- **Cadastro e login** com senha protegida por BCrypt e três papéis: usuário, organizador e administrador.
+
+## O que vale olhar no código
+
+| Tema | Como foi resolvido | Onde ver |
+| --- | --- | --- |
+| Regras de negócio | A própria entidade valida período, preço e mudanças de status. O banco repete as regras de período e preço com constraints. | [`Evento.java`](src/main/java/br/com/agendacultural/evento/Evento.java), [`V4__criar_evento.sql`](src/main/resources/db/migration/V4__criar_evento.sql) |
+| Autorização em duas camadas | A rota exige o papel de organizador, e o service confere se o registro pertence a quem está logado. | [`SecurityConfig.java`](src/main/java/br/com/agendacultural/config/SecurityConfig.java), [`LocalService.java`](src/main/java/br/com/agendacultural/local/LocalService.java) |
+| Filtros combináveis | Cada filtro é uma `Specification` pequena, e a consulta usa só as que foram preenchidas. | [`EventoSpecs.java`](src/main/java/br/com/agendacultural/evento/EventoSpecs.java) |
+| Consultas sem N+1 | `@EntityGraph` traz local, bairro e categoria na mesma consulta da agenda. | [`EventoRepository.java`](src/main/java/br/com/agendacultural/evento/EventoRepository.java) |
+| Testes com banco real | 18 testes automáticos, 5 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
+
+## Ciclo de um evento
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Rascunho: criar
+    Rascunho --> Publicado: publicar
+    Rascunho --> [*]: excluir
+    Publicado --> Cancelado: cancelar
+```
+
+Um evento cancelado continua visível, com aviso, para quem já pretendia ir. Um rascunho nunca foi público, por isso pode ser excluído de verdade.
 
 ## Como rodar
 
-### Com Docker (mais simples)
+Com o Docker instalado e aberto:
 
 ```bash
+git clone https://github.com/devpr1nce/agenda-cultural.git
+cd agenda-cultural
 docker compose up --build
 ```
 
-Acesse http://localhost:8080.
+Acesse http://localhost:8080. A agenda começa vazia: a [documentação técnica](docs/documentacao-tecnica.md) traz os usuários de demonstração e o passo a passo para publicar o primeiro evento.
 
-### Pela IDE ou terminal
+## Próximos passos
 
-Suba só o banco e rode a aplicação com o Maven Wrapper:
-
-```bash
-docker compose up -d db
-./mvnw spring-boot:run
-```
-
-### Usuários de demonstração (perfil `dev`)
-
-| E-mail | Senha | Papel |
-| --- | --- | --- |
-| admin@agenda.local | senha123 | ADMIN |
-| organizador@agenda.local | senha123 | ORGANIZADOR |
-
-Eles são criados ao iniciar no perfil `dev`. Em produção, desative esse perfil.
-
-## Testes
-
-```bash
-./mvnw verify
-```
-
-Os testes de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os testes unitários rodam.
-
-## Estrutura
-
-```text
-br.com.agendacultural
-├── config/      segurança, fuso horário, relógio, dados de demonstração
-├── shared/      exceções e utilitários (slug)
-├── usuario/     cadastro, login e usuário logado
-├── catalogo/    bairros e categorias
-├── local/       CRUD de locais (público + área do organizador)
-└── evento/      CRUD de eventos, filtros da agenda e ciclo de status
-```
-
-## Decisões de arquitetura
-
-- **Organização por domínio:** cada pacote reúne entidade, repositório, service e controller do seu assunto.
-- **Datas em UTC:** o banco guarda `timestamptz` e a conversão para `America/Sao_Paulo` acontece só na tela.
-- **Regras na entidade:** `Evento` valida período, preço e transições de status, então nenhum caminho cria um evento inválido.
-- **Regra de posse:** além da rota exigir o papel ORGANIZADOR, o service confere se o local ou evento pertence ao usuário logado.
-- **Exclusão lógica:** locais são desativados e eventos cancelados, preservando histórico e favoritos.
-- **Filtros dinâmicos:** `Specification` do Spring Data, uma por filtro, combinadas só quando usadas.
-- **Sem N+1:** `@EntityGraph` carrega local, bairro e categoria na mesma consulta da listagem.
-
-## Roadmap
-
-- [x] Esqueleto, migrations do MVP, login por sessão
-- [x] CRUD de locais e eventos, agenda com filtros e paginação
-- [ ] Eventos recorrentes (geração das ocorrências)
-- [ ] Job que encerra eventos passados
-- [ ] Favoritos e seguir locais
-- [ ] Solicitação de perfil organizador e moderação pelo admin
+- [ ] Encerramento automático de eventos passados
+- [ ] Eventos recorrentes
+- [ ] Revisão de segurança para produção
 - [ ] Deploy público
+
+## Documentação
+
+A [documentação técnica](docs/documentacao-tecnica.md) reúne execução pela IDE, configuração, testes, estrutura de pacotes, decisões de arquitetura com vantagens e custos, e o roadmap completo.
+
+## Autor
+
+Desenvolvido por Luiz ([@devpr1nce](https://github.com/devpr1nce)), com apoio de IA (Claude).
