@@ -48,9 +48,11 @@ public class EventoForm {
     @NotNull(message = "Escolha a classificação etária")
     private ClassificacaoEtaria classificacaoEtaria = ClassificacaoEtaria.LIVRE;
 
+    /** Sem aspas, parênteses, espaços e barras invertidas: evita injeção de CSS caso a URL seja usada em url('...'). */
     @Size(max = 300)
-    @Pattern(regexp = "^$|^https?://.+|^/img/.+",
-            message = "Use uma URL http:// ou https://, ou uma imagem do projeto em /img/")
+    @Pattern(regexp = "^$|^(https?://|/img/)[^\\s\"'()\\\\]+$",
+            message = "Use uma URL http:// ou https://, ou uma imagem do projeto em /img/, "
+                    + "sem aspas, parênteses, espaços ou barras invertidas (troque parênteses por %28 e %29)")
     private String imagemCapaUrl;
 
     public Long getLocalId() { return localId; }
