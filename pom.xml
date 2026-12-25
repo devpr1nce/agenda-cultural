@@ -19,6 +19,8 @@
 
     <properties>
         <java.version>21</java.version>
+        <!-- Só vale para ./mvnw spring-boot:run. O .jar não leva perfil: produção nunca cai em dev por engano. -->
+        <spring-boot.run.profiles>dev</spring-boot.run.profiles>
     </properties>
 
     <dependencies>

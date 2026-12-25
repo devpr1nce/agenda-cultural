@@ -33,7 +33,9 @@ docker compose up -d db
 ./mvnw spring-boot:run
 ```
 
-No Prompt de Comando do Windows, use `mvnw.cmd spring-boot:run`. Na IDE, execute a classe `AgendaCulturalApplication`.
+No Prompt de Comando do Windows, use `mvnw.cmd spring-boot:run`. Esse comando já usa o perfil `dev`.
+
+Na IDE, execute a classe `AgendaCulturalApplication` com a variável de ambiente `SPRING_PROFILES_ACTIVE=dev`. Sem ela, a aplicação sobe sem os usuários de demonstração.
 
 ### Parar e recomeçar
 
@@ -49,7 +51,7 @@ docker compose down -v   # para tudo e apaga os dados do banco
 | admin@agenda.local | senha123 | ADMIN |
 | organizador@agenda.local | senha123 | ORGANIZADOR |
 
-Eles são criados ao iniciar no perfil `dev`, que é o padrão. Servem só para uso local: em produção, defina outro perfil em `SPRING_PROFILES_ACTIVE`.
+Eles são criados ao iniciar no perfil `dev`, que o docker compose e o `./mvnw spring-boot:run` já ativam. Servem só para uso local: em produção, não ative esse perfil. Fora desses dois casos, a aplicação sobe sem perfil e não cria nenhum usuário.
 
 Quem se cadastra pela tela recebe o papel USUARIO, que ainda não dá acesso à área do organizador.
 
@@ -71,7 +73,7 @@ A agenda começa vazia. Para ver o fluxo completo:
 | `DB_PASSWORD` | Senha do banco | `agenda` |
 | `DB_URL` | Endereço JDBC, ao rodar sem o compose | `jdbc:postgresql://localhost:5432/agenda` |
 | `SENHA_DEMO` | Senha dos usuários de demonstração, ao rodar sem o compose | `senha123` |
-| `SPRING_PROFILES_ACTIVE` | Perfil do Spring, ao rodar sem o compose | `dev` |
+| `SPRING_PROFILES_ACTIVE` | Perfil do Spring, ao rodar pela IDE ou pelo `.jar`. No `spring-boot:run`, use `-Dspring-boot.run.profiles` | nenhum |
 
 O docker compose lê `DB_NAME`, `DB_USER` e `DB_PASSWORD` de um arquivo `.env`. Use o [`.env.example`](../.env.example) como modelo.
 
@@ -81,7 +83,7 @@ O docker compose lê `DB_NAME`, `DB_USER` e `DB_PASSWORD` de um arquivo `.env`. 
 ./mvnw verify
 ```
 
-São 18 testes: 13 unitários e 5 de integração. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 19 testes: 14 unitários e 5 de integração. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
