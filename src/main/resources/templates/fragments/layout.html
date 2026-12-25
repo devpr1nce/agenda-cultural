@@ -7,13 +7,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' · Agenda Cultural'">Agenda Cultural</title>
+    <meta name="theme-color" content="#ff8f2e">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/icone.svg}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 
 <body>
 <header th:fragment="navbar" class="topo">
     <div class="container topo-conteudo">
-        <a class="marca" th:href="@{/eventos}">Agenda Cultural</a>
+        <a class="marca" th:href="@{/eventos}"><img th:src="@{/img/icone.svg}" alt="" width="30" height="30"> Agenda Cultural</a>
         <nav>
             <a th:href="@{/eventos}">Eventos</a>
             <a th:href="@{/locais}">Locais</a>
@@ -42,7 +44,10 @@
 </div>
 
 <footer th:fragment="rodape" class="rodape">
-    <div class="container">Agenda Cultural da Cidade · projeto de portfólio</div>
+    <div class="container">
+        <strong>Agenda Cultural</strong>
+        <span>Projeto de portfólio em Java e Spring Boot. Locais e eventos são fictícios.</span>
+    </div>
 </footer>
 </body>
 </html>

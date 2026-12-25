@@ -3,33 +3,51 @@
 <head th:replace="~{fragments/layout :: head('Agenda')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
+<section class="cartaz">
+    <img class="cena" th:src="@{/img/abertura.svg}" width="800" height="600"
+         alt="Bonecos gigantes, sombrinhas de frevo e o casario de Olinda ao lado do mar de Maceió, com jangada, coqueiro e farol">
+    <div class="container">
+        <h1 th:text="|O que fazer ${@environment.getProperty('app.onde')}|">O que fazer na cidade</h1>
+
+        <!-- GET: os filtros vão na URL, então dá para compartilhar a busca -->
+        <form th:action="@{/eventos}" th:object="${filtro}" method="get" class="filtros">
+            <div class="busca">
+                <input type="search" th:field="*{q}" placeholder="Busque por evento ou local" aria-label="Buscar por evento ou local">
+                <button type="submit" class="botao">Buscar</button>
+            </div>
+            <div class="periodos" role="radiogroup" aria-label="Período">
+                <label th:each="p : ${periodos}" class="chip">
+                    <input type="radio" th:field="*{periodo}" th:value="${p}" onchange="this.form.submit()">
+                    <span th:text="${p.descricao}">Hoje</span>
+                </label>
+            </div>
+            <div class="refinar">
+                <select th:field="*{categoriaId}" aria-label="Categoria" onchange="this.form.submit()">
+                    <option value="">Todas as categorias</option>
+                    <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"></option>
+                </select>
+                <select th:field="*{bairroId}" aria-label="Bairro" onchange="this.form.submit()">
+                    <option value="">Todos os bairros</option>
+                    <option th:each="b : ${bairros}" th:value="${b.id}" th:text="${b.nome}"></option>
+                </select>
+                <input type="number" th:field="*{precoMax}" min="0" step="1" placeholder="Preço até (R$)" aria-label="Preço até, em reais">
+                <label class="check"><input type="checkbox" th:field="*{gratuito}" onchange="this.form.submit()"> Só gratuitos</label>
+            </div>
+        </form>
+    </div>
+</section>
 <main class="container">
-    <h1>O que fazer na cidade</h1>
     <p class="alerta sucesso" th:if="${param.saiu}">Você saiu da sua conta.</p>
 
-    <!-- GET: os filtros vão na URL, então dá para compartilhar a busca -->
-    <form th:action="@{/eventos}" th:object="${filtro}" method="get" class="filtros">
-        <div class="periodos">
-            <label th:each="p : ${periodos}" class="chip">
-                <input type="radio" th:field="*{periodo}" th:value="${p}" onchange="this.form.submit()">
-                <span th:text="${p.descricao}">Hoje</span>
-            </label>
-        </div>
-        <input type="search" th:field="*{q}" placeholder="Buscar por título ou local">
-        <select th:field="*{categoriaId}">
-            <option value="">Todas as categorias</option>
-            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"></option>
-        </select>
-        <select th:field="*{bairroId}">
-            <option value="">Todos os bairros</option>
-            <option th:each="b : ${bairros}" th:value="${b.id}" th:text="${b.nome}"></option>
-        </select>
-        <input type="number" th:field="*{precoMax}" min="0" step="1" placeholder="Preço até (R$)">
-        <label class="check"><input type="checkbox" th:field="*{gratuito}"> Só gratuitos</label>
-        <button type="submit" class="botao">Filtrar</button>
-    </form>
+    <div class="resultado">
+        <p aria-live="polite" th:text="${pagina.totalElements == 1} ? '1 evento' : |${pagina.totalElements} eventos|">16 eventos</p>
+        <a th:if="${filtro.ativo}" th:href="@{/eventos}">Limpar filtros</a>
+    </div>
 
-    <p class="vazio" th:if="${pagina.empty}">Nenhum evento encontrado com esses filtros.</p>
+    <div class="vazio" th:if="${pagina.empty}">
+        <h2>Nada por aqui com esses filtros</h2>
+        <p>Tente outro período ou <a th:href="@{/eventos}">veja a agenda completa</a>.</p>
+    </div>
 
     <section class="grade">
         <!-- th:block não gera HTML; th:replace roda antes de th:each, por isso ficam separados -->

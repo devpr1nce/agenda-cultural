@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect x="0" y="0" width="800" height="600" fill="#7cc8ff" />
+<circle cx="400" cy="330" r="130" fill="#ffd21f" />
+<path d="M400 330L1300 330L1269 563ZM400 330L1179 780L1036 966ZM400 330L850 1109L633 1199ZM400 330L400 1230L167 1199ZM400 330L-50 1109L-236 966ZM400 330L-379 780L-469 563ZM400 330L-500 330L-469 97ZM400 330L-379 -120L-236 -306ZM400 330L-50 -449L167 -539ZM400 330L400 -570L633 -539ZM400 330L850 -449L1036 -306ZM400 330L1179 -120L1269 97Z" fill="#a5dcff" />
+<circle cx="400" cy="330" r="130" fill="#ffd21f" />
+<circle cx="355" cy="310" r="13" fill="#17153b" />
+<circle cx="445" cy="310" r="13" fill="#17153b" />
+<path d="M345 355Q400 415 455 355" fill="none" stroke="#17153b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="320" cy="350" r="16" fill="#ff7fb0" />
+<circle cx="480" cy="350" r="16" fill="#ff7fb0" />
+<rect x="0" y="470" width="800" height="130" fill="#f0442e" />
+<rect x="0" y="470" width="50" height="130" fill="#fffdf5" /><rect x="100" y="470" width="50" height="130" fill="#fffdf5" /><rect x="200" y="470" width="50" height="130" fill="#fffdf5" /><rect x="300" y="470" width="50" height="130" fill="#fffdf5" /><rect x="400" y="470" width="50" height="130" fill="#fffdf5" /><rect x="500" y="470" width="50" height="130" fill="#fffdf5" /><rect x="600" y="470" width="50" height="130" fill="#fffdf5" /><rect x="700" y="470" width="50" height="130" fill="#fffdf5" />
+<rect x="0" y="455" width="800" height="26" fill="#17153b" />
+<path d="M0 0H800V70Q750 150 700 70Q650 150 600 70Q550 150 500 70Q450 150 400 70Q350 150 300 70Q250 150 200 70Q150 150 100 70Q50 150 0 70Z" fill="#2f4bff" />
+</svg>

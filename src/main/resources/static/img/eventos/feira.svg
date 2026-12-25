@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect x="0" y="0" width="800" height="600" fill="#f0442e" />
+<rect x="0" y="0" width="50" height="120" fill="#fffdf5" /><rect x="100" y="0" width="50" height="120" fill="#fffdf5" /><rect x="200" y="0" width="50" height="120" fill="#fffdf5" /><rect x="300" y="0" width="50" height="120" fill="#fffdf5" /><rect x="400" y="0" width="50" height="120" fill="#fffdf5" /><rect x="500" y="0" width="50" height="120" fill="#fffdf5" /><rect x="600" y="0" width="50" height="120" fill="#fffdf5" /><rect x="700" y="0" width="50" height="120" fill="#fffdf5" />
+<path d="M0 118h50a25 25 0 0 1 -50 0z" fill="#fffdf5" /><path d="M50 118h50a25 25 0 0 1 -50 0z" fill="#ffd21f" /><path d="M100 118h50a25 25 0 0 1 -50 0z" fill="#fffdf5" /><path d="M150 118h50a25 25 0 0 1 -50 0z" fill="#ffd21f" /><path d="M200 118h50a25 25 0 0 1 -50 0z" fill="#fffdf5" /><path d="M250 118h50a25 25 0 0 1 -50 0z" fill="#ffd21f" /><path d="M300 118h50a25 25 0 0 1 -50 0z" fill="#fffdf5" /><path d="M350 118h50a25 25 0 0 1 -50 0z" fill="#ffd21f" /><path d="M400 118h50a25 25 0 0 1 -50 0z" fill="#fffdf5" /><path d="M450 118h50a25 25 0 0 1 -50 0z" fill="#ffd21f" /><path d="M500 118h50a25 25 0 0 1 -50 0z" fill="#fffdf5" /><path d="M550 118h50a25 25 0 0 1 -50 0z" fill="#ffd21f" /><path d="M600 118h50a25 25 0 0 1 -50 0z" fill="#fffdf5" /><path d="M650 118h50a25 25 0 0 1 -50 0z" fill="#ffd21f" /><path d="M700 118h50a25 25 0 0 1 -50 0z" fill="#fffdf5" /><path d="M750 118h50a25 25 0 0 1 -50 0z" fill="#ffd21f" />
+<path d="M300 300q-28 -34 0 -62t0 -62M400 290q-28 -34 0 -62t0 -62M500 300q-28 -34 0 -62t0 -62" fill="none" stroke="#fffdf5" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="300" cy="350" r="46" fill="#00966b" />
+<circle cx="375" cy="335" r="52" fill="#ffd21f" />
+<circle cx="455" cy="338" r="50" fill="#ff9a1f" />
+<circle cx="515" cy="356" r="40" fill="#00966b" />
+<path d="M180 350H620Q610 520 480 530H320Q190 520 180 350Z" fill="#17153b" />
+<path d="M205 400H595" fill="none" stroke="#ffd21f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 28"/>
+<rect x="300" y="530" width="200" height="24" fill="#17153b" rx="8" />
+</svg>

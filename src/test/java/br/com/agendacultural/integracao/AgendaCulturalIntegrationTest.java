@@ -44,7 +44,7 @@ class AgendaCulturalIntegrationTest {
     void agendaEPublica() throws Exception {
         mvc.perform(get("/eventos"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("O que fazer na cidade")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("O que fazer em Maceió")));
     }
 
     @Test

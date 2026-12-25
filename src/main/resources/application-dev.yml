@@ -1,8 +1,10 @@
-# Perfil de desenvolvimento: cria usuários de demonstração.
+# Perfil de desenvolvimento: cria usuários e eventos de demonstração.
 # Nunca use estas senhas em produção.
 app:
   dev:
     criar-usuarios-demo: true
+    # Locais e eventos fictícios, com datas a partir de hoje. Use false para começar com a agenda vazia.
+    criar-eventos-demo: true
     senha-demo: ${SENHA_DEMO:senha123}
 
 logging:

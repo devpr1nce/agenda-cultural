@@ -10,6 +10,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Só no perfil dev: cria um admin e um organizador para testar as telas. */
 @Component
 @Profile("dev")
+@Order(1)
 @ConditionalOnProperty("app.dev.criar-usuarios-demo")
 public class DadosDemoDev implements ApplicationRunner {
 

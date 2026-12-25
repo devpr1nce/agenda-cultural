@@ -4,7 +4,8 @@ Material de consulta para rodar, testar e entender o projeto. A apresentação e
 
 - [Como rodar](#como-rodar)
 - [Usuários de demonstração](#usuários-de-demonstração)
-- [Publicar o primeiro evento](#publicar-o-primeiro-evento)
+- [Eventos de demonstração](#eventos-de-demonstração)
+- [Publicar um evento](#publicar-um-evento)
 - [Configuração](#configuração)
 - [Testes](#testes)
 - [Stack](#stack)
@@ -35,7 +36,7 @@ docker compose up -d db
 
 No Prompt de Comando do Windows, use `mvnw.cmd spring-boot:run`. Esse comando já usa o perfil `dev`.
 
-Na IDE, execute a classe `AgendaCulturalApplication` com a variável de ambiente `SPRING_PROFILES_ACTIVE=dev`. Sem ela, a aplicação sobe sem os usuários de demonstração.
+Na IDE, execute a classe `AgendaCulturalApplication` com a variável de ambiente `SPRING_PROFILES_ACTIVE=dev`. Sem ela, a aplicação sobe sem os usuários e eventos de demonstração.
 
 ### Parar e recomeçar
 
@@ -55,9 +56,13 @@ Eles são criados ao iniciar no perfil `dev`, que o docker compose e o `./mvnw s
 
 Quem se cadastra pela tela recebe o papel USUARIO, que ainda não dá acesso à área do organizador.
 
-## Publicar o primeiro evento
+## Eventos de demonstração
 
-A agenda começa vazia. Para ver o fluxo completo:
+O perfil `dev` também cria locais e eventos **fictícios**, com datas calculadas a partir de hoje. Eventos que já passaram ganham uma nova data ao reiniciar a aplicação. Para começar com a agenda vazia, use `app.dev.criar-eventos-demo: false` em `application-dev.yml`.
+
+## Publicar um evento
+
+Para ver o fluxo completo:
 
 1. Entre com `organizador@agenda.local`.
 2. Cadastre um local.
@@ -75,6 +80,8 @@ A agenda começa vazia. Para ver o fluxo completo:
 | `SENHA_DEMO` | Senha dos usuários de demonstração, ao rodar sem o compose | `senha123` |
 | `SPRING_PROFILES_ACTIVE` | Perfil do Spring, ao rodar pela IDE ou pelo `.jar`. No `spring-boot:run`, use `-Dspring-boot.run.profiles` | nenhum |
 
+Para trocar o título da página inicial, ajuste `app.onde` em `application.yml` (ex.: `em Olinda`). Os bairros são os de Maceió, definidos na migration `V7`.
+
 O docker compose lê `DB_NAME`, `DB_USER` e `DB_PASSWORD` de um arquivo `.env`. Use o [`.env.example`](../.env.example) como modelo.
 
 ## Testes
@@ -83,7 +90,7 @@ O docker compose lê `DB_NAME`, `DB_USER` e `DB_PASSWORD` de um arquivo `.env`. 
 ./mvnw verify
 ```
 
-São 19 testes: 14 unitários e 5 de integração. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 27 testes: 17 unitários e 10 de integração. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -109,6 +116,8 @@ br.com.agendacultural
 ├── local/       CRUD de locais (público + área do organizador)
 └── evento/      CRUD de eventos, filtros da agenda e ciclo de status
 ```
+
+As ilustrações em `static/img` foram feitas para este projeto. As fontes em `static/fonts` usam a licença SIL OFL 1.1.
 
 As migrations ficam em `src/main/resources/db/migration`. Elas já criam as tabelas de favoritos, seguidores, séries de eventos e auditoria, que ainda não têm tela nem regra na aplicação.
 

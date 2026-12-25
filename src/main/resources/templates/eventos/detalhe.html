@@ -3,37 +3,38 @@
 <head th:replace="~{fragments/layout :: head(${evento.titulo})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
-<main class="container detalhe">
-    <div class="capa grande" th:if="${evento.imagemCapaUrl != null and !#strings.isEmpty(evento.imagemCapaUrl)}"
-         th:style="|background-image: url('${evento.imagemCapaUrl}')|"></div>
-
+<main class="container">
+    <p class="voltar"><a th:href="@{/eventos}">‹ Voltar para a agenda</a></p>
     <p class="alerta erro" th:if="${evento.status.name() == 'CANCELADO'}">Este evento foi cancelado.</p>
     <p class="alerta" th:if="${evento.status.name() == 'ENCERRADO'}">Este evento já aconteceu.</p>
 
-    <span class="etiqueta" th:text="${evento.categoria.nome}">Categoria</span>
-    <span class="etiqueta" th:text="${evento.classificacaoEtaria.descricao}">Livre</span>
-    <h1 th:text="${evento.titulo}">Título</h1>
+    <div class="detalhe">
+        <div th:replace="~{fragments/evento-card :: capa(${evento})}"></div>
 
-    <dl class="info">
-        <dt>Quando</dt>
-        <dd>
-            <span th:text="${@formatadorDatas.formatar(evento.inicio)}"></span>
-            até <span th:text="${@formatadorDatas.formatar(evento.fim)}"></span>
-        </dd>
-        <dt>Onde</dt>
-        <dd>
-            <a th:href="@{/locais/{slug}(slug=${evento.local.slug})}" th:text="${evento.local.nome}">Local</a>
-            · <span th:text="${evento.local.endereco}"></span>, <span th:text="${evento.local.bairro.nome}"></span>
-        </dd>
-        <dt>Entrada</dt>
-        <dd th:text="${evento.gratuito} ? 'Gratuita'
-                : |A partir de R$ ${#numbers.formatDecimal(evento.precoMinimo, 1, 'POINT', 2, 'COMMA')}|"></dd>
-    </dl>
+        <div>
+            <h1 th:text="${evento.titulo}">Título</h1>
+            <dl class="info">
+                <dt>Quando</dt>
+                <dd>
+                    <span th:text="${@formatadorDatas.formatar(evento.inicio)}"></span><br>
+                    até <span th:text="${@formatadorDatas.formatar(evento.fim)}"></span>
+                </dd>
+                <dt>Onde</dt>
+                <dd>
+                    <a th:href="@{/locais/{slug}(slug=${evento.local.slug})}" th:text="${evento.local.nome}">Local</a><br>
+                    <span th:text="|${evento.local.endereco}, ${evento.local.bairro.nome}|"></span>
+                </dd>
+                <dt>Entrada</dt>
+                <dd th:text="${evento.gratuito} ? 'Gratuita'
+                        : |A partir de R$ ${#numbers.formatDecimal(evento.precoMinimo, 1, 'POINT', 2, 'COMMA')}|"></dd>
+                <dt>Classificação</dt>
+                <dd th:text="${evento.classificacaoEtaria.descricao}">Livre</dd>
+            </dl>
+        </div>
+    </div>
 
     <!-- th:text escapa HTML: um organizador não consegue injetar script na descrição -->
-    <p class="descricao" th:text="${evento.descricao}"></p>
-
-    <p><a th:href="@{/eventos}">‹ Voltar para a agenda</a></p>
+    <p class="descricao" th:unless="${#strings.isEmpty(evento.descricao)}" th:text="${evento.descricao}"></p>
 </main>
 <footer th:replace="~{fragments/layout :: rodape}"></footer>
 </body>

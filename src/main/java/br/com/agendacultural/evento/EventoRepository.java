@@ -16,6 +16,8 @@ public interface EventoRepository extends JpaRepository<Evento, Long>, JpaSpecif
 
     boolean existsBySlug(String slug);
 
+    boolean existsByLocalIdAndTituloAndFimAfter(Long localId, String titulo, Instant depoisDe);
+
     /**
      * Sobrescrevemos o findAll das Specifications só para pendurar o @EntityGraph:
      * local, bairro e categoria vêm num único SELECT com JOIN, sem N+1.
@@ -31,7 +33,7 @@ public interface EventoRepository extends JpaRepository<Evento, Long>, JpaSpecif
     @EntityGraph(attributePaths = {"local", "local.bairro", "categoria"})
     Optional<Evento> findWithRelacionamentosById(Long id);
 
-    @EntityGraph(attributePaths = "categoria")
+    @EntityGraph(attributePaths = {"local", "local.bairro", "categoria"})
     List<Evento> findByLocalIdAndStatusInAndFimAfterOrderByInicioAsc(
             Long localId, Collection<StatusEvento> status, Instant depoisDe);
 

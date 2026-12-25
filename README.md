@@ -22,7 +22,7 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 | Autorização em duas camadas | A rota exige o papel de organizador, e o service confere se o registro pertence a quem está logado. | [`SecurityConfig.java`](src/main/java/br/com/agendacultural/config/SecurityConfig.java), [`LocalService.java`](src/main/java/br/com/agendacultural/local/LocalService.java) |
 | Filtros combináveis | Cada filtro é uma `Specification` pequena, e a consulta usa só as que foram preenchidas. | [`EventoSpecs.java`](src/main/java/br/com/agendacultural/evento/EventoSpecs.java) |
 | Consultas sem N+1 | `@EntityGraph` traz local, bairro e categoria na mesma consulta da agenda. | [`EventoRepository.java`](src/main/java/br/com/agendacultural/evento/EventoRepository.java) |
-| Testes com banco real | 19 testes automáticos, 5 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
+| Testes com banco real | 27 testes automáticos, 10 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
 
 ## Ciclo de um evento
 
@@ -47,7 +47,7 @@ cd agenda-cultural
 docker compose up --build
 ```
 
-Acesse http://localhost:8080. A agenda começa vazia: a [documentação técnica](docs/documentacao-tecnica.md) traz os usuários de demonstração e o passo a passo para publicar o primeiro evento.
+Acesse http://localhost:8080. A agenda já abre com locais e eventos **fictícios**. A [documentação técnica](docs/documentacao-tecnica.md) traz os usuários de demonstração e o passo a passo para publicar um evento.
 
 ## Próximos passos
 
