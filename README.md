@@ -12,6 +12,7 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 
 - **Agenda pública** com paginação, busca por texto e filtros por data, categoria, bairro e preço. Buscar "forro" encontra "Forró".
 - **Área do organizador** para cadastrar locais e criar, editar, publicar e cancelar eventos.
+- **Encerramento automático:** de hora em hora, uma rotina encerra os eventos que já terminaram.
 - **Cadastro e login** com senha protegida por BCrypt e três papéis: usuário, organizador e administrador.
 
 ## O que vale olhar no código
@@ -22,7 +23,8 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 | Autorização em duas camadas | A rota exige o papel de organizador, e o service confere se o registro pertence a quem está logado. | [`SecurityConfig.java`](src/main/java/br/com/agendacultural/config/SecurityConfig.java), [`LocalService.java`](src/main/java/br/com/agendacultural/local/LocalService.java) |
 | Filtros combináveis | Cada filtro é uma `Specification` pequena, e a consulta usa só as que foram preenchidas. | [`EventoSpecs.java`](src/main/java/br/com/agendacultural/evento/EventoSpecs.java) |
 | Consultas sem N+1 | `@EntityGraph` traz local, bairro e categoria na mesma consulta da agenda. | [`EventoRepository.java`](src/main/java/br/com/agendacultural/evento/EventoRepository.java) |
-| Testes com banco real | 73 testes automáticos, 10 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
+| Rotina agendada | Um `@Scheduled` chama o service, que encerra tudo em um único `UPDATE`. Rodar de novo não causa efeito extra. | [`EncerramentoJob.java`](src/main/java/br/com/agendacultural/evento/EncerramentoJob.java), [`EventoRepository.java`](src/main/java/br/com/agendacultural/evento/EventoRepository.java) |
+| Testes com banco real | 77 testes automáticos, 12 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
 
 ## Ciclo de um evento
 
@@ -33,9 +35,10 @@ stateDiagram-v2
     Rascunho --> Publicado: publicar
     Rascunho --> [*]: excluir
     Publicado --> Cancelado: cancelar
+    Publicado --> Encerrado: automático, após o fim
 ```
 
-Um evento cancelado continua visível, com aviso, para quem já pretendia ir. Um rascunho nunca foi público, por isso pode ser excluído de verdade.
+Um evento cancelado continua visível, com aviso, para quem já pretendia ir. Um evento encerrado sai da agenda, mas o link dele continua abrindo. Um rascunho nunca foi público, por isso pode ser excluído de verdade.
 
 ## Como rodar
 
@@ -51,7 +54,7 @@ Acesse http://localhost:8080. A agenda já abre com locais e eventos **fictício
 
 ## Próximos passos
 
-- [ ] Encerramento automático de eventos passados
+- [x] Encerramento automático de eventos passados
 - [ ] Eventos recorrentes
 - [ ] Revisão de segurança para produção
 - [ ] Deploy público

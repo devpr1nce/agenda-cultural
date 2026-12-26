@@ -85,8 +85,33 @@ class EventoTest {
 
         assertThat(evento.isEditavel()).isFalse();
         assertThatThrownBy(evento::cancelar).isInstanceOf(RegraNegocioException.class);
-        assertThatThrownBy(() -> evento.atualizar(Fixtures.dadosValidos(local)))
+        assertThatThrownBy(() -> evento.atualizar(Fixtures.dadosValidos(local), AGORA))
                 .isInstanceOf(RegraNegocioException.class);
+    }
+
+    @Test
+    void publicadoNaoPodeSerEditadoParaTerminarNoPassado() {
+        var evento = new Evento(dono, "slug", Fixtures.dadosValidos(local));
+        evento.publicar(AGORA);
+        var fimOriginal = evento.getFim();
+        var terminaAgora = Fixtures.dados(local, AGORA.minus(2, ChronoUnit.HOURS), AGORA, true, null);
+
+        assertThatThrownBy(() -> evento.atualizar(terminaAgora, AGORA))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessageContaining("futuro");
+        assertThat(evento.getFim()).isEqualTo(fimOriginal);
+    }
+
+    @Test
+    void publicadoEmAndamentoContinuaEditavel() {
+        var evento = new Evento(dono, "slug", Fixtures.dadosValidos(local));
+        evento.publicar(AGORA);
+        var emAndamento = Fixtures.dados(local, AGORA.minus(1, ChronoUnit.HOURS),
+                AGORA.plus(1, ChronoUnit.HOURS), true, null);
+
+        evento.atualizar(emAndamento, AGORA);
+
+        assertThat(evento.getFim()).isEqualTo(emAndamento.fim());
     }
 
     @Test

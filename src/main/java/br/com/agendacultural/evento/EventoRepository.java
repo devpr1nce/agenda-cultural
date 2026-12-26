@@ -11,6 +11,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 
 public interface EventoRepository extends JpaRepository<Evento, Long>, JpaSpecificationExecutor<Evento> {
 
@@ -42,4 +44,17 @@ public interface EventoRepository extends JpaRepository<Evento, Long>, JpaSpecif
 
     @EntityGraph(attributePaths = {"local", "categoria"})
     List<Evento> findAllByOrderByInicioDesc();
+
+    /**
+     * Um único UPDATE, sem carregar os eventos na memória. O WHERE só pega publicados,
+     * então rodar de novo (ou em duas instâncias ao mesmo tempo) não causa efeito extra.
+     * UPDATE direto não dispara o @PreUpdate, por isso atualizadoEm é preenchido aqui.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            UPDATE Evento e
+               SET e.status = br.com.agendacultural.evento.StatusEvento.ENCERRADO, e.atualizadoEm = :agora
+             WHERE e.status = br.com.agendacultural.evento.StatusEvento.PUBLICADO AND e.fim <= :agora
+            """)
+    int encerrarTerminadosAte(Instant agora);
 }

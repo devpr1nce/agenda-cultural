@@ -100,9 +100,14 @@ public class Evento {
         aplicar(dados);
     }
 
-    public void atualizar(DadosEvento dados) {
+    public void atualizar(DadosEvento dados, Instant agora) {
         if (!EDITAVEIS.contains(status)) {
             throw new RegraNegocioException("Evento " + status.getDescricao().toLowerCase() + " não pode ser editado");
+        }
+        // Publicado com fim no passado seria encerrado na próxima rodada do job, e encerrado não volta.
+        // Um erro de digitação na data não pode ter esse efeito.
+        if (status == StatusEvento.PUBLICADO && !dados.fim().isAfter(agora)) {
+            throw new RegraNegocioException("Um evento publicado precisa terminar no futuro");
         }
         aplicar(dados);
     }

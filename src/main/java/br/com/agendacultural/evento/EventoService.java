@@ -145,7 +145,7 @@ public class EventoService {
     public Evento atualizar(Long id, EventoForm form, UsuarioLogado usuario) {
         Evento evento = buscarParaEdicao(id, usuario);
         // O slug não muda na edição: links já compartilhados continuam funcionando.
-        evento.atualizar(converter(form, usuario));
+        evento.atualizar(converter(form, usuario), clock.instant());
         return evento;
     }
 
@@ -167,6 +167,14 @@ public class EventoService {
             throw new RegraNegocioException("Só rascunhos podem ser excluídos. Eventos publicados são cancelados.");
         }
         eventos.delete(evento);
+    }
+
+    // ---------- rotina automática ----------
+
+    /** Regra 5: evento publicado cujo fim já passou vira ENCERRADO. Devolve quantos mudaram. */
+    @Transactional
+    public int encerrarPassados() {
+        return eventos.encerrarTerminadosAte(clock.instant());
     }
 
     /** Regra 7: o slug nasce do título e da data, ex.: forro-do-bar-x-2026-12-27. */
