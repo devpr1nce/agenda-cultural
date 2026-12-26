@@ -82,6 +82,8 @@ Para ver o fluxo completo:
 
 Para trocar o título da página inicial, ajuste `app.onde` em `application.yml` (ex.: `em Olinda`). Os bairros são os de Maceió, definidos na migration `V7`.
 
+Para mudar o intervalo do encerramento automático, ajuste `app.encerramento.intervalo` em `application.yml` (ex.: `PT30M` para 30 minutos).
+
 O docker compose lê `DB_NAME`, `DB_USER` e `DB_PASSWORD` de um arquivo `.env`. Use o [`.env.example`](../.env.example) como modelo.
 
 ## Testes
@@ -90,7 +92,7 @@ O docker compose lê `DB_NAME`, `DB_USER` e `DB_PASSWORD` de um arquivo `.env`. 
 ./mvnw verify
 ```
 
-São 73 testes: 63 unitários e 10 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 77 testes: 65 unitários e 12 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -136,12 +138,14 @@ Toda decisão tem um ganho e um custo.
 | **Exclusão lógica:** locais são desativados e eventos publicados são cancelados. | O histórico é preservado. | As consultas públicas precisam filtrar o que está inativo. |
 | **Filtros com `Specification`** | Os filtros se combinam sem um método para cada combinação. | O código é menos direto de ler que um método `findBy`. |
 | **`@EntityGraph` nas listagens** | Evita uma consulta extra por evento (N+1). | É preciso manter a lista de relações carregadas em dia com a tela. |
+| **Encerramento em um único `UPDATE`**, disparado por `@Scheduled` ao iniciar e a cada hora | Não carrega eventos na memória, e duas instâncias rodando juntas não causam erro nem efeito extra. | A regra fica na consulta, fora da entidade, e o `@PreUpdate` não dispara. O status pode atrasar até uma hora, mas a agenda não é afetada, porque já filtra pelo horário de fim. |
+| **Evento publicado não aceita fim no passado** | Um erro de digitação na edição não encerra o evento para sempre. | Não dá para corrigir os dados de um evento que já terminou. |
 
 ## Roadmap
 
 - [x] Esqueleto, migrations do MVP, login por sessão
 - [x] CRUD de locais e eventos, agenda com filtros e paginação
-- [ ] Job que encerra eventos passados
+- [x] Job que encerra eventos passados
 - [ ] Eventos recorrentes (geração das ocorrências)
 - [ ] Revisão de segurança para produção
 - [ ] Deploy público

@@ -30,5 +30,8 @@ app:
   zona: America/Sao_Paulo
   # Completa o título "O que fazer ...". Ex.: "em Olinda", "no Recife".
   onde: em Maceió
+  encerramento:
+    # Intervalo entre as rodadas que encerram eventos passados (formato ISO-8601: PT1H = 1 hora).
+    intervalo: PT1H
   paginacao:
     tamanho: 12
