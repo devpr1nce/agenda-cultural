@@ -12,6 +12,7 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 
 - **Agenda pública** com paginação, busca por texto e filtros por data, categoria, bairro e preço. Buscar "forro" encontra "Forró".
 - **Área do organizador** para cadastrar locais e criar, editar, publicar e cancelar eventos.
+- **Eventos recorrentes:** séries semanais ou quinzenais, em que cancelar ou remarcar uma data não afeta as outras.
 - **Encerramento automático:** de hora em hora, uma rotina encerra os eventos que já terminaram.
 - **Cadastro e login** com senha protegida por BCrypt e três papéis: usuário, organizador e administrador.
 
@@ -23,8 +24,9 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 | Autorização em duas camadas | A rota exige o papel de organizador, e o service confere se o registro pertence a quem está logado. | [`SecurityConfig.java`](src/main/java/br/com/agendacultural/config/SecurityConfig.java), [`LocalService.java`](src/main/java/br/com/agendacultural/local/LocalService.java) |
 | Filtros combináveis | Cada filtro é uma `Specification` pequena, e a consulta usa só as que foram preenchidas. | [`EventoSpecs.java`](src/main/java/br/com/agendacultural/evento/EventoSpecs.java) |
 | Consultas sem N+1 | `@EntityGraph` traz local, bairro e categoria na mesma consulta da agenda. | [`EventoRepository.java`](src/main/java/br/com/agendacultural/evento/EventoRepository.java) |
+| Eventos recorrentes | A série guarda o evento base, e cada data é um evento próprio. A data prevista fica separada do início real, então remarcar não duplica a ocorrência. | [Decisão](docs/decisoes/eventos-recorrentes.md), [`SerieEvento.java`](src/main/java/br/com/agendacultural/evento/SerieEvento.java), [`SerieService.java`](src/main/java/br/com/agendacultural/evento/SerieService.java) |
 | Rotina agendada | Um `@Scheduled` chama o service, que encerra tudo em um único `UPDATE`. Rodar de novo não causa efeito extra. | [`EncerramentoJob.java`](src/main/java/br/com/agendacultural/evento/EncerramentoJob.java), [`EventoRepository.java`](src/main/java/br/com/agendacultural/evento/EventoRepository.java) |
-| Testes com banco real | 77 testes automáticos, 12 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
+| Testes com banco real | 94 testes automáticos, 20 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
 
 ## Ciclo de um evento
 
@@ -55,7 +57,7 @@ Acesse http://localhost:8080. A agenda já abre com locais e eventos **fictício
 ## Próximos passos
 
 - [x] Encerramento automático de eventos passados
-- [ ] Eventos recorrentes
+- [x] Eventos recorrentes
 - [ ] Revisão de segurança para produção
 - [ ] Deploy público
 

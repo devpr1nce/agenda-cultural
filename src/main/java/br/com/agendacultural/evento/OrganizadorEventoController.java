@@ -25,12 +25,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class OrganizadorEventoController {
 
     private final EventoService service;
+    private final SerieService serieService;
     private final LocalService localService;
     private final CategoriaRepository categorias;
 
-    public OrganizadorEventoController(EventoService service, LocalService localService,
-                                       CategoriaRepository categorias) {
+    public OrganizadorEventoController(EventoService service, SerieService serieService,
+                                       LocalService localService, CategoriaRepository categorias) {
         this.service = service;
+        this.serieService = serieService;
         this.localService = localService;
         this.categorias = categorias;
     }
@@ -38,6 +40,7 @@ public class OrganizadorEventoController {
     @GetMapping
     public String listar(@AuthenticationPrincipal UsuarioLogado usuario, Model model) {
         model.addAttribute("eventos", service.listarDoUsuario(usuario));
+        model.addAttribute("series", serieService.listarDoUsuario(usuario));
         return "organizador/eventos/lista";
     }
 
@@ -54,12 +57,18 @@ public class OrganizadorEventoController {
             return formulario(null, usuario, model);
         }
         try {
-            service.criar(form, usuario);
+            if (form.getRepetir() == null) {
+                service.criar(form, usuario);
+                redirect.addFlashAttribute("sucesso", "Evento criado como rascunho. Publique quando estiver pronto.");
+            } else {
+                serieService.criar(form, usuario);
+                redirect.addFlashAttribute("sucesso",
+                        "Série criada como rascunho. Ao publicar a série, todas as datas entram na agenda.");
+            }
         } catch (RegraNegocioException e) {
             erros.reject("regra", e.getMessage());
             return formulario(null, usuario, model);
         }
-        redirect.addFlashAttribute("sucesso", "Evento criado como rascunho. Publique quando estiver pronto.");
         return "redirect:/organizador/eventos";
     }
 
@@ -67,6 +76,7 @@ public class OrganizadorEventoController {
     public String editar(@PathVariable Long id, @AuthenticationPrincipal UsuarioLogado usuario, Model model) {
         Evento evento = service.buscarParaEdicao(id, usuario);
         model.addAttribute("form", service.paraFormulario(evento));
+        model.addAttribute("dataDeSerie", evento.getSerie() != null);
         return formulario(id, usuario, model);
     }
 
@@ -122,6 +132,7 @@ public class OrganizadorEventoController {
                 .filter(l -> l.isAtivo()).toList());
         model.addAttribute("categorias", categorias.findAllByOrderByNomeAsc());
         model.addAttribute("classificacoes", ClassificacaoEtaria.values());
+        model.addAttribute("frequencias", Frequencia.values());
         return "organizador/eventos/form";
     }
 }

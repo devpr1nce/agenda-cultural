@@ -1,6 +1,7 @@
 package br.com.agendacultural.evento;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import jakarta.validation.constraints.DecimalMin;
@@ -55,6 +56,16 @@ public class EventoForm {
                     + "sem aspas, parênteses, espaços ou barras invertidas (troque parênteses por %28 e %29)")
     private String imagemCapaUrl;
 
+    /** null = não repete. Só vale na criação: depois, cada data é editada sozinha. */
+    private Frequencia repetir;
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate repetirAte;
+
+    public Frequencia getRepetir() { return repetir; }
+    public void setRepetir(Frequencia repetir) { this.repetir = repetir; }
+    public LocalDate getRepetirAte() { return repetirAte; }
+    public void setRepetirAte(LocalDate repetirAte) { this.repetirAte = repetirAte; }
     public Long getLocalId() { return localId; }
     public void setLocalId(Long localId) { this.localId = localId; }
     public Long getCategoriaId() { return categoriaId; }

@@ -11,6 +11,8 @@
         <a th:href="@{/organizador/locais/novo}">Cadastrar local</a>
     </p>
 
+    <p class="alerta" th:if="${dataDeSerie}">Esta é uma das datas de uma série. As mudanças valem só para ela.</p>
+
         <form th:action="${eventoId} ? @{/organizador/eventos/{id}(id=${eventoId})} : @{/organizador/eventos}"
           th:object="${form}" method="post" class="formulario" novalidate>
         <!-- Erros que não são de um campo só (regras de negócio). Precisa ficar dentro do th:object -->
@@ -43,6 +45,19 @@
             <label>Fim
                 <input type="datetime-local" th:field="*{fim}" th:errorclass="invalido">
                 <small class="erro-campo" th:errors="*{fim}"></small>
+            </label>
+        </div>
+        <div class="linha" th:unless="${eventoId}">
+            <label>Repetir
+                <select th:field="*{repetir}" th:errorclass="invalido">
+                    <option value="">Não repetir</option>
+                    <option th:each="f : ${frequencias}" th:value="${f}" th:text="${f.descricao}"></option>
+                </select>
+                <small class="erro-campo" th:errors="*{repetir}"></small>
+            </label>
+            <label>Repetir até
+                <input type="date" th:field="*{repetirAte}" th:errorclass="invalido">
+                <small class="erro-campo" th:errors="*{repetirAte}"></small>
             </label>
         </div>
         <div class="linha">

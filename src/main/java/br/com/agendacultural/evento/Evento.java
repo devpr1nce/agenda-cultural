@@ -2,6 +2,7 @@ package br.com.agendacultural.evento;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -57,6 +58,14 @@ public class Evento {
     @JoinColumn(name = "serie_id")
     private SerieEvento serie;
 
+    /** A data que a série previa. Não muda quando o evento é remarcado. */
+    @Column(name = "data_prevista", updatable = false)
+    private LocalDate dataPrevista;
+
+    /** Início que o público conhecia antes da remarcação; null se não foi remarcado. */
+    @Column(name = "remarcado_de")
+    private Instant remarcadoDe;
+
     // Instant = um ponto exato no tempo, sempre em UTC. O fuso só entra na tela.
     @Column(nullable = false)
     private Instant inicio;
@@ -100,6 +109,13 @@ public class Evento {
         aplicar(dados);
     }
 
+    /** Uma data de uma série. */
+    Evento(SerieEvento serie, LocalDate dataPrevista, String slug, DadosEvento dados) {
+        this(serie.getCriadoPor(), slug, dados);
+        this.serie = serie;
+        this.dataPrevista = dataPrevista;
+    }
+
     public void atualizar(DadosEvento dados, Instant agora) {
         if (!EDITAVEIS.contains(status)) {
             throw new RegraNegocioException("Evento " + status.getDescricao().toLowerCase() + " não pode ser editado");
@@ -109,21 +125,25 @@ public class Evento {
         if (status == StatusEvento.PUBLICADO && !dados.fim().isAfter(agora)) {
             throw new RegraNegocioException("Um evento publicado precisa terminar no futuro");
         }
+        Instant inicioAnterior = inicio;
         aplicar(dados);
+        registrarRemarcacao(inicioAnterior);
+    }
+
+    /** Guarda só o primeiro início divulgado, mesmo que a data mude mais de uma vez. */
+    private void registrarRemarcacao(Instant inicioAnterior) {
+        if (serie == null || status != StatusEvento.PUBLICADO || inicio.equals(inicioAnterior)) {
+            return;
+        }
+        if (remarcadoDe == null) {
+            remarcadoDe = inicioAnterior;
+        } else if (inicio.equals(remarcadoDe)) {
+            remarcadoDe = null; // voltou para a data original
+        }
     }
 
     private void aplicar(DadosEvento d) {
-        // Regra 1: o fim precisa ser depois do início.
-        if (!d.fim().isAfter(d.inicio())) {
-            throw new RegraNegocioException("O fim do evento deve ser depois do início");
-        }
-        // Regra 3: evento gratuito não tem preço.
-        if (d.gratuito() && d.precoMinimo() != null && d.precoMinimo().signum() > 0) {
-            throw new RegraNegocioException("Evento gratuito não pode ter preço mínimo");
-        }
-        if (!d.gratuito() && d.precoMinimo() == null) {
-            throw new RegraNegocioException("Informe o preço mínimo ou marque como gratuito");
-        }
+        d.validar();
         this.local = d.local();
         this.categoria = d.categoria();
         this.titulo = d.titulo().trim();
@@ -140,6 +160,9 @@ public class Evento {
     public void publicar(Instant agora) {
         if (status != StatusEvento.RASCUNHO) {
             throw new RegraNegocioException("Só é possível publicar um rascunho");
+        }
+        if (serie != null && !serie.isPublicada()) {
+            throw new RegraNegocioException("Publique a série para publicar as suas datas");
         }
         if (!inicio.isAfter(agora)) {
             throw new RegraNegocioException("Não é possível publicar um evento que já começou");
@@ -183,6 +206,8 @@ public class Evento {
     public Local getLocal() { return local; }
     public Categoria getCategoria() { return categoria; }
     public SerieEvento getSerie() { return serie; }
+    public LocalDate getDataPrevista() { return dataPrevista; }
+    public Instant getRemarcadoDe() { return remarcadoDe; }
     public Instant getInicio() { return inicio; }
     public Instant getFim() { return fim; }
     public boolean isGratuito() { return gratuito; }

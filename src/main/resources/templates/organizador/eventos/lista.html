@@ -14,13 +14,50 @@
         Você ainda não tem eventos. Cadastre um <a th:href="@{/organizador/locais}">local</a> e depois crie o primeiro evento.
     </p>
 
+    <th:block th:unless="${#lists.isEmpty(series)}">
+        <h2>Séries</h2>
+        <table class="tabela">
+            <thead>
+            <tr><th>Evento</th><th>Local</th><th>Repetição</th><th>Até</th><th>Status</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${series}">
+                <td th:text="${s.titulo}">Forró</td>
+                <td th:text="${s.local.nome}">Bar X</td>
+                <td th:text="${s.repeticao}">Semanal, quinta-feira às 20:00</td>
+                <td th:text="${#temporals.format(s.dataLimite, 'dd/MM/yyyy')}"></td>
+                <td><span class="status" th:classappend="${s.publicada} ? 'publicado'"
+                          th:text="${s.status.descricao}">Rascunho</span></td>
+                <td class="acoes">
+                    <form th:if="${s.rascunho}" class="inline" method="post"
+                          th:action="@{/organizador/series/{id}/publicar(id=${s.id})}">
+                        <button type="submit" class="link">Publicar série</button>
+                    </form>
+                    <form th:if="${s.rascunho}" class="inline" method="post"
+                          th:action="@{/organizador/series/{id}/excluir(id=${s.id})}">
+                        <button type="submit" class="link perigo">Excluir série</button>
+                    </form>
+                    <form th:if="${s.publicada}" class="inline" method="post"
+                          th:action="@{/organizador/series/{id}/encerrar(id=${s.id})}">
+                        <button type="submit" class="link perigo">Encerrar série</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <h2>Todas as datas</h2>
+    </th:block>
+
     <table class="tabela" th:unless="${#lists.isEmpty(eventos)}">
         <thead>
         <tr><th>Evento</th><th>Local</th><th>Início</th><th>Status</th><th>Ações</th></tr>
         </thead>
         <tbody>
         <tr th:each="e : ${eventos}">
-            <td th:text="${e.titulo}">Show</td>
+            <td>
+                <span th:text="${e.titulo}">Show</span>
+                <small class="muted" th:if="${e.serie != null}">(série)</small>
+            </td>
             <td th:text="${e.local.nome}">Bar X</td>
             <td th:text="${@formatadorDatas.formatar(e.inicio)}"></td>
             <td><span class="status" th:classappend="${#strings.toLowerCase(e.status.name())}"
@@ -28,7 +65,7 @@
             <td class="acoes">
                 <a th:if="${e.editavel}" th:href="@{/organizador/eventos/{id}/editar(id=${e.id})}">Editar</a>
                 <a th:if="${e.status.name() != 'RASCUNHO'}" th:href="@{/eventos/{slug}(slug=${e.slug})}">Ver</a>
-                <form th:if="${e.status.name() == 'RASCUNHO'}" class="inline" method="post"
+                <form th:if="${e.rascunho and (e.serie == null or e.serie.publicada)}" class="inline" method="post"
                       th:action="@{/organizador/eventos/{id}/publicar(id=${e.id})}">
                     <button type="submit" class="link">Publicar</button>
                 </form>
