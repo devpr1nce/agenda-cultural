@@ -182,7 +182,7 @@ public class EventoService {
         return SlugUtil.gerar(form.getTitulo()) + "-" + form.getInicio().format(DateTimeFormatter.ISO_LOCAL_DATE);
     }
 
-    private DadosEvento converter(EventoForm form, UsuarioLogado usuario) {
+    public DadosEvento converter(EventoForm form, UsuarioLogado usuario) {
         // Regra 2: buscarParaEdicao confere a posse. Ninguém cria evento em local alheio.
         Local local = localService.buscarParaEdicao(form.getLocalId(), usuario);
         if (!local.isAtivo()) {

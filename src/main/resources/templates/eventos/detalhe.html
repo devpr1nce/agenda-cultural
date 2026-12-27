@@ -8,6 +8,10 @@
     <p class="alerta erro" th:if="${evento.status.name() == 'CANCELADO'}">Este evento foi cancelado.</p>
     <p class="alerta" th:if="${evento.status.name() == 'ENCERRADO'}">Este evento já aconteceu.</p>
 
+    <p class="alerta" th:if="${evento.remarcadoDe != null and evento.status.name() == 'PUBLICADO'}">
+        <strong>Remarcado.</strong> A data original era <span th:text="${@formatadorDatas.formatar(evento.remarcadoDe)}"></span>.
+    </p>
+
     <div class="detalhe">
         <div th:replace="~{fragments/evento-card :: capa(${evento})}"></div>
 
@@ -19,6 +23,9 @@
                     <span th:text="${@formatadorDatas.formatar(evento.inicio)}"></span><br>
                     até <span th:text="${@formatadorDatas.formatar(evento.fim)}"></span>
                 </dd>
+                <dt th:if="${evento.serie != null and evento.serie.publicada}">Repete</dt>
+                <dd th:if="${evento.serie != null and evento.serie.publicada}"
+                    th:text="|${evento.serie.repeticao}, até ${#temporals.format(evento.serie.dataLimite, 'dd/MM/yyyy')}|"></dd>
                 <dt>Onde</dt>
                 <dd>
                     <a th:href="@{/locais/{slug}(slug=${evento.local.slug})}" th:text="${evento.local.nome}">Local</a><br>

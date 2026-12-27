@@ -29,7 +29,7 @@ public interface EventoRepository extends JpaRepository<Evento, Long>, JpaSpecif
     @EntityGraph(attributePaths = {"local", "local.bairro", "categoria"})
     Page<Evento> findAll(Specification<Evento> spec, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"local", "local.bairro", "categoria"})
+    @EntityGraph(attributePaths = {"local", "local.bairro", "categoria", "serie"})
     Optional<Evento> findBySlugAndStatusIn(String slug, Collection<StatusEvento> status);
 
     @EntityGraph(attributePaths = {"local", "local.bairro", "categoria"})
@@ -39,11 +39,13 @@ public interface EventoRepository extends JpaRepository<Evento, Long>, JpaSpecif
     List<Evento> findByLocalIdAndStatusInAndFimAfterOrderByInicioAsc(
             Long localId, Collection<StatusEvento> status, Instant depoisDe);
 
-    @EntityGraph(attributePaths = {"local", "categoria"})
+    @EntityGraph(attributePaths = {"local", "categoria", "serie"})
     List<Evento> findByLocalOrganizadorIdOrderByInicioDesc(Long organizadorId);
 
-    @EntityGraph(attributePaths = {"local", "categoria"})
+    @EntityGraph(attributePaths = {"local", "categoria", "serie"})
     List<Evento> findAllByOrderByInicioDesc();
+
+    List<Evento> findBySerieIdOrderByInicioAsc(Long serieId);
 
     /**
      * Um único UPDATE, sem carregar os eventos na memória. O WHERE só pega publicados,

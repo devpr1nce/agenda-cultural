@@ -33,5 +33,8 @@ app:
   encerramento:
     # Intervalo entre as rodadas que encerram eventos passados (formato ISO-8601: PT1H = 1 hora).
     intervalo: PT1H
+  series:
+    # Intervalo entre as rodadas que criam as próximas datas dos eventos recorrentes.
+    intervalo: PT6H
   paginacao:
     tamanho: 12
