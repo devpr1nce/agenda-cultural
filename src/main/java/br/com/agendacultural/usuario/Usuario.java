@@ -51,8 +51,11 @@ public class Usuario {
         this.papel = papel;
     }
 
+    /** Só promove: quem virou admin depois de fazer o pedido continua admin. */
     void virarOrganizador() {
-        this.papel = Papel.ORGANIZADOR;
+        if (papel == Papel.USUARIO) {
+            this.papel = Papel.ORGANIZADOR;
+        }
     }
 
     void virarAdmin() {

@@ -160,7 +160,7 @@ O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor
 ./mvnw verify
 ```
 
-São 155 testes: 99 unitários e 56 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 157 testes: 99 unitários e 58 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 

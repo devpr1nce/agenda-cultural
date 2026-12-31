@@ -55,13 +55,13 @@ public class UsuarioService {
     /** O ContaAtualizadaFilter encerra as sessões abertas. Locais e eventos da conta continuam no ar. */
     @Transactional
     public void desativar(Long id, UsuarioLogado admin) {
-        buscarPorId(id).desativar();
+        buscarParaAlterar(id).desativar();
         auditoria.save(new Auditoria(admin.id(), "DESATIVAR_CONTA", "USUARIO", id));
     }
 
     @Transactional
     public void reativar(Long id, UsuarioLogado admin) {
-        buscarPorId(id).reativar();
+        buscarParaAlterar(id).reativar();
         auditoria.save(new Auditoria(admin.id(), "REATIVAR_CONTA", "USUARIO", id));
     }
 
@@ -74,14 +74,14 @@ public class UsuarioService {
         if (usuarios.existsByPapel(Papel.ADMIN)) {
             return;
         }
-        usuarios.findByEmailIgnoreCase(email).ifPresentOrElse(usuario -> {
+        usuarios.findParaAlterarByEmailIgnoreCase(email).ifPresentOrElse(usuario -> {
             usuario.virarAdmin();
             auditoria.save(new Auditoria(null, "PROMOVER_PRIMEIRO_ADMIN", "USUARIO", usuario.getId()));
             log.info("Conta {} promovida a administrador", usuario.getId());
         }, () -> log.warn("ADMIN_EMAIL não corresponde a nenhuma conta. Cadastre-se no site e reinicie a aplicação"));
     }
 
-    private Usuario buscarPorId(Long id) {
-        return usuarios.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado"));
+    private Usuario buscarParaAlterar(Long id) {
+        return usuarios.findParaAlterarById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado"));
     }
 }

@@ -1,6 +1,7 @@
 package br.com.agendacultural.integracao;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -17,6 +18,8 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import br.com.agendacultural.shared.RegraNegocioException;
 import br.com.agendacultural.usuario.Papel;
@@ -38,6 +41,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -58,6 +63,7 @@ class AdministracaoIntegrationTest {
     @Autowired UsuarioRepository usuarios;
     @Autowired UsuarioService usuarioService;
     @Autowired SolicitacaoService solicitacoes;
+    @Autowired PlatformTransactionManager transacoes;
 
     UsuarioLogado admin;
     UsuarioLogado ana;
@@ -173,6 +179,34 @@ class AdministracaoIntegrationTest {
         pedir();
         usuarioService.desativar(ana.id(), admin);
         decidir("aprovar").andExpect(flash().attribute("erro", "A conta de quem pediu está desativada"));
+        assertThat(papelDaAna()).isEqualTo("USUARIO");
+    }
+
+    @Test
+    void aprovarPedidoAntigoNaoRebaixaQuemVirouAdmin() throws Exception {
+        pedir();
+        jdbc.update("UPDATE usuario SET papel = 'ADMIN' WHERE id = ?", ana.id());
+        decidir("aprovar");
+        assertThat(papelDaAna()).isEqualTo("ADMIN");
+    }
+
+    /** Um admin desativa a conta enquanto outro aprova o pedido dela: a desativação não pode se perder. */
+    @Test
+    void aprovarDuranteADesativacaoNaoReativaAConta() throws Exception {
+        pedir();
+        long pedido = idDoPedido();
+        try (var executor = Executors.newSingleThreadExecutor()) {
+            Future<?> aprovacao = new TransactionTemplate(transacoes).execute(tx -> {
+                usuarioService.desativar(ana.id(), admin);
+                usuarios.flush();
+                Future<?> outra = executor.submit(() -> solicitacoes.aprovar(pedido, admin));
+                // Tempo para a aprovação ler a conta (ou esperar por ela) antes deste commit.
+                assertThatThrownBy(() -> outra.get(1, TimeUnit.SECONDS)).isInstanceOf(TimeoutException.class);
+                return outra;
+            });
+            assertThatThrownBy(aprovacao::get).hasMessageContaining("A conta de quem pediu está desativada");
+        }
+        assertThat(ativo(ana)).isFalse();
         assertThat(papelDaAna()).isEqualTo("USUARIO");
     }
 

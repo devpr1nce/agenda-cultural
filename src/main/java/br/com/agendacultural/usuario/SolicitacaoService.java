@@ -56,7 +56,10 @@ public class SolicitacaoService {
 
     @Transactional
     public void aprovar(Long id, UsuarioLogado admin) {
-        paraAnalise(id).aprovar(buscar(admin.id()), clock.instant());
+        SolicitacaoOrganizador pedido = paraAnalise(id);
+        // Carrega a conta já travada: se estiver sendo desativada agora, espera e enxerga o resultado.
+        usuarios.findParaAlterarById(pedido.getUsuario().getId());
+        pedido.aprovar(buscar(admin.id()), clock.instant());
         auditoria.save(new Auditoria(admin.id(), "APROVAR_ORGANIZADOR", "SOLICITACAO", id));
     }
 
