@@ -26,4 +26,7 @@ export const consultas = {
   eventos: (filtros: string) =>
     queryOptions({ queryKey: ['eventos', filtros], queryFn: ({ signal }) => api.eventos(filtros, signal) }),
   evento: (slug: string) => queryOptions({ queryKey: ['evento', slug], queryFn: ({ signal }) => api.evento(slug, signal) }),
+  locais: (bairroId: string) =>
+    queryOptions({ queryKey: ['locais', bairroId], queryFn: ({ signal }) => api.locais(bairroId, signal) }),
+  local: (slug: string) => queryOptions({ queryKey: ['local', slug], queryFn: ({ signal }) => api.local(slug, signal) }),
 };

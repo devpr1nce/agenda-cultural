@@ -1,5 +1,5 @@
-import type { BairroResposta, CategoriaResposta, CsrfResposta, EventoDetalhe, PaginaRespostaEventoResumo, SessaoResposta,
-  SiteResposta, Vitrine } from './tipos';
+import type { BairroResposta, CategoriaResposta, CsrfResposta, EventoDetalhe, LocalDetalhe, LocalResumo,
+  PaginaRespostaEventoResumo, SessaoResposta, SiteResposta, Vitrine } from './tipos';
 
 export interface CampoInvalido {
   campo: string;
@@ -52,6 +52,8 @@ export const api = {
   vitrine: (sinal?: AbortSignal) => ler<Vitrine>('/vitrine', sinal),
   eventos: (filtros: string, sinal?: AbortSignal) => ler<PaginaRespostaEventoResumo>(`/eventos?${filtros}`, sinal),
   evento: (slug: string, sinal?: AbortSignal) => ler<EventoDetalhe>(`/eventos/${encodeURIComponent(slug)}`, sinal),
+  locais: (bairroId: string, sinal?: AbortSignal) => ler<LocalResumo[]>(bairroId ? `/locais?bairroId=${bairroId}` : '/locais', sinal),
+  local: (slug: string, sinal?: AbortSignal) => ler<LocalDetalhe>(`/locais/${encodeURIComponent(slug)}`, sinal),
   bairros: (sinal?: AbortSignal) => ler<BairroResposta[]>('/bairros', sinal),
   sessao: async (sinal?: AbortSignal) => (await ler<SessaoResposta>('/sessao', sinal)).usuario,
   sair: () => escrever('DELETE', '/sessao'),

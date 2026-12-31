@@ -21,7 +21,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  */
 public class ContaAtualizadaFilter extends OncePerRequestFilter {
 
-    private static final RequestMatcher ARQUIVOS = new OrRequestMatcher(Stream.of("/css/**", "/js/**", "/fonts/**", "/img/**", "/assets/**").<RequestMatcher>map(PathPatternRequestMatcher.withDefaults()::matcher).toList());
+    private static final RequestMatcher ARQUIVOS = new OrRequestMatcher(Stream.of("/css/**", "/fonts/**", "/img/**", "/assets/**").<RequestMatcher>map(PathPatternRequestMatcher.withDefaults()::matcher).toList());
 
     private final UsuarioRepository usuarios;
     private final SessaoEncerrada aoEncerrar;

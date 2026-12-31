@@ -1,0 +1,11 @@
+.voltar a { display: inline-flex; align-items: center; min-height: var(--toque); }
+.evento { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--espaco-32); align-items: start; margin-top: var(--espaco-16); }
+.evento > :first-child { border-radius: var(--canto-10); }
+.evento h1 { margin-bottom: var(--espaco-24); font-size: clamp(var(--letra-48), 5.5vw, 4.5rem); }
+.evento dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 0; }
+.evento dt, .evento dd { margin: 0; padding: var(--espaco-12) 0; border-top: 1px solid var(--linha); }
+.evento dt { padding-right: var(--espaco-24); color: var(--tinta-suave); }
+.evento dd { font-weight: 500; overflow-wrap: anywhere; }
+.descricao { max-width: 65ch; margin-top: var(--espaco-32); font-size: var(--letra-18); white-space: pre-line; overflow-wrap: anywhere; }
+.esqueleto { height: 28rem; border-radius: var(--canto-10); background: var(--neutro-fundo); }
+@media (max-width: 760px) { .evento { grid-template-columns: minmax(0, 1fr); gap: var(--espaco-24); } }

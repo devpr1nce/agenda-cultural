@@ -1,8 +1,7 @@
 import { expect, test } from 'vitest';
 import { ZONA } from '../teste/evento';
-import { dia, diaDaSemana, horario, mes, preco } from './formatos';
+import { dataCompleta, dataSimples, dia, diaDaSemana, horario, mes, preco } from './formatos';
 
-// Os três primeiros repetem FormatadorDatasTest.java: a tela antiga e a nova precisam mostrar o mesmo.
 test('usa o dia do fuso do site, e não o de UTC', () => {
   const inicio = '2026-12-27T01:00:00Z'; // ainda é sábado à noite no Brasil
   expect([diaDaSemana(inicio, ZONA), dia(inicio, ZONA), mes(inicio, ZONA)]).toEqual(['sáb', '26', 'dez']);
@@ -23,4 +22,10 @@ test('meia-noite é 00:00, e não 24:00', () => {
 test('preço', () => {
   expect(preco({ gratuito: true, precoMinimo: null })).toBe('Gratuito');
   expect(preco({ gratuito: false, precoMinimo: 1234.5 })).toBe('A partir de R$\u00a01.234,50');
+});
+
+// Mesmo caso de FormatadorDatasTest.java: as telas do organizador ainda usam o formato do servidor.
+test('data completa e data sem horário', () => {
+  expect(dataCompleta('2026-12-27T01:00:00Z', ZONA)).toBe('sáb., 26/12/2026 às 22:00');
+  expect(dataSimples('2027-12-31')).toBe('31/12/2027');
 });

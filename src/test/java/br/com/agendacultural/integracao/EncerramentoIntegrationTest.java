@@ -84,6 +84,8 @@ class EncerramentoIntegrationTest {
         mvc.perform(get("/eventos/show-de-ontem"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("Este evento já aconteceu")));
+        mvc.perform(get("/api/v1/eventos/show-de-ontem"))
+                .andExpect(content().string(Matchers.containsString("ENCERRADO")));
     }
 
     /** Começou há 3 horas e termina daqui a N horas (negativo = já terminou). */

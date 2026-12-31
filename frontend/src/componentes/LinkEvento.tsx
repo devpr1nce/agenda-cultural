@@ -9,9 +9,14 @@ export interface EstadoDosDetalhes {
   evento: EventoResumo;
 }
 
-/** Abre os detalhes por cima da agenda. Em outra aba, o mesmo endereço mostra a página completa. */
+/** Na agenda, abre os detalhes por cima dela. Em outra aba, ou a partir de outra página, vai à página completa. */
 export function LinkEvento({ evento }: { evento: EventoResumo }) {
-  const { search } = useLocation();
+  const { pathname, search } = useLocation();
+  const naAgenda = pathname === '/eventos';
   const estado: EstadoDosDetalhes = { fundo: search, evento };
-  return <Link to={`/eventos/${evento.slug}`} state={estado}>{evento.titulo}</Link>;
+  return (
+    <Link to={`/eventos/${evento.slug}`} state={naAgenda ? estado : undefined} preventScrollReset={naAgenda}>
+      {evento.titulo}
+    </Link>
+  );
 }

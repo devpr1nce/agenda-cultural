@@ -1,0 +1,14 @@
+.topo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--espaco-16); margin-bottom: var(--espaco-24); }
+.topo > div { flex: 0 1 18rem; }
+.total { margin-bottom: var(--espaco-16); font-weight: 600; }
+.lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--espaco-16); margin: 0; padding: 0; list-style: none; }
+.lista li { position: relative; display: flex; flex-direction: column; gap: var(--espaco-4); min-width: 0; padding: var(--espaco-24); border-radius: var(--canto-10); background: var(--papel); }
+.lista li:hover { background: var(--areia); }
+.lista li:has(a:focus-visible) { outline: 3px solid var(--azul); outline-offset: 2px; }
+.lista span { color: var(--tinta-suave); }
+.lista li:hover span { color: inherit; }
+.lista a { color: inherit; text-decoration: none; }
+.lista a::after { content: ''; position: absolute; inset: 0; }
+.lista a:focus-visible { outline: none; }
+.lista p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.lista .esqueleto { height: 9rem; background: var(--neutro-fundo); }

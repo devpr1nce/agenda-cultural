@@ -12,3 +12,6 @@ HTMLDialogElement.prototype.close ??= function () {
   this.open = false;
   this.dispatchEvent(new Event('close'));
 };
+
+// Também não rola a página.
+window.scrollTo = () => {};
