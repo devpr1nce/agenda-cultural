@@ -11,7 +11,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // '^' indica expressão regular.
-    proxy: { '^/(api|img|fonts|css|logout|organizador|admin)(/|\\?|$)': servidor },
+    proxy: { '^/(api|img|fonts|css|logout|organizador/eventos|organizador/series|admin)(/|\\?|$)': servidor },
   },
   // A política de conteúdo (CSP) bloqueia imagens embutidas no código como data:.
   build: { assetsInlineLimit: 0 },

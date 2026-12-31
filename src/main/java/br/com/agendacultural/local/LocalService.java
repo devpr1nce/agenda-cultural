@@ -78,13 +78,13 @@ public class LocalService {
     }
 
     @Transactional
-    public void alternarAtivo(Long id, UsuarioLogado usuario) {
-        Local local = buscarParaEdicao(id, usuario);
-        if (local.isAtivo()) {
-            local.desativar();
-        } else {
-            local.reativar();
-        }
+    public void desativar(Long id, UsuarioLogado usuario) {
+        buscarParaEdicao(id, usuario).desativar();
+    }
+
+    @Transactional
+    public void reativar(Long id, UsuarioLogado usuario) {
+        buscarParaEdicao(id, usuario).reativar();
     }
 
     private Bairro buscarBairro(Long id) {

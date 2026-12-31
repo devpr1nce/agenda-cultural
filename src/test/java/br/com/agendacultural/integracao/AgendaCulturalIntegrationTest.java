@@ -1,10 +1,8 @@
 package br.com.agendacultural.integracao;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -67,21 +65,9 @@ class AgendaCulturalIntegrationTest {
     }
 
     @Test
-    void organizadorCadastraLocal() throws Exception {
-        UsuarioLogado org = logado("org@teste.com", Papel.ORGANIZADOR);
-        mvc.perform(post("/organizador/locais").with(user(org)).with(csrf())
-                        .param("nome", "Bar do Teste")
-                        .param("endereco", "Rua A, 10")
-                        .param("bairroId", "1"))
-                .andExpect(status().is3xxRedirection());
-
-        mvc.perform(get("/locais/bar-do-teste")).andExpect(status().isOk());
-    }
-
-    @Test
     void formularioSemTokenCsrfERecusado() throws Exception {
-        mvc.perform(post("/organizador/locais").with(user(logado("org2@teste.com", Papel.ORGANIZADOR)))
-                        .param("nome", "Sem CSRF"))
+        mvc.perform(post("/organizador/eventos").with(user(logado("org2@teste.com", Papel.ORGANIZADOR)))
+                        .param("titulo", "Sem CSRF"))
                 .andExpect(status().isForbidden());
     }
 

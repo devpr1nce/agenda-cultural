@@ -69,7 +69,7 @@ test('recarregar e abrir em outra aba mostram o evento', async ({ page, context 
 
 test('locais filtram por bairro', async ({ page }) => {
   await page.goto('/locais');
-  await expect(page.getByRole('status').filter({ hasText: 'locais' })).toHaveText('7 locais');
+  await expect(page.getByRole('status').filter({ hasText: /^\d+ loca/ })).toBeVisible();
   await semRolagemLateral(page);
   await page.getByLabel('Bairro').selectOption({ label: 'Jatiúca' });
   await expect(page.getByRole('link', { name: 'Quintal da Sanfona' })).toBeVisible();
@@ -96,6 +96,41 @@ test('página protegida pede o login, abre depois dele, e sair volta à agenda',
   await page.getByRole('button', { name: 'Sair' }).click();
   await expect(page.getByText('Você saiu da sua conta')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible();
+});
+
+test('organizador cadastra, edita, desativa e reativa um local', async ({ page, isMobile }) => {
+  const nome = `Teste ${isMobile ? 'celular' : 'computador'} ${Date.now()}`;
+  await page.goto('/organizador/locais');
+  await page.getByLabel('E-mail').fill('organizador@agenda.local');
+  await page.getByLabel('Senha').fill('senha123');
+  await page.getByRole('main').getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Meus locais');
+  await semRolagemLateral(page);
+
+  await page.getByRole('link', { name: 'Novo local' }).click();
+  await page.getByLabel('Nome').fill(nome);
+  await page.getByLabel('Endereço').fill('Rua do Teste, 1');
+  await page.getByLabel('Bairro').selectOption({ label: 'Jatiúca' });
+  await semRolagemLateral(page);
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await page.getByRole('link', { name: `Editar ${nome}` }).click();
+  await expect(page.getByLabel('Endereço')).toHaveValue('Rua do Teste, 1');
+  await page.getByLabel('Endereço').fill('Rua do Teste, 2');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+
+  await page.getByRole('link', { name: `Ver ${nome}` }).click();
+  await expect(page.getByText('Rua do Teste, 2, Jatiúca')).toBeVisible();
+  await page.goBack();
+
+  await page.getByRole('button', { name: `Desativar ${nome}` }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Desativar local' }).click();
+  await expect(page.getByRole('row', { name: nome })).toContainText('Desativado');
+  await page.getByRole('button', { name: `Reativar ${nome}` }).click();
+  await expect(page.getByRole('link', { name: `Ver ${nome}` })).toBeVisible();
+  // Fica desativado no fim, para não aparecer na lista pública.
+  await page.getByRole('button', { name: `Desativar ${nome}` }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Desativar local' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('criar conta, pedir para divulgar eventos e sair', async ({ page, isMobile }) => {

@@ -31,7 +31,7 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 | Proteção de contas | Tentativas de login são contadas antes de conferir a senha, por conta e por endereço. A cada página, a sessão é comparada com o banco. | [`LimiteTentativas.java`](src/main/java/br/com/agendacultural/usuario/LimiteTentativas.java), [`ContaAtualizadaFilter.java`](src/main/java/br/com/agendacultural/usuario/ContaAtualizadaFilter.java) |
 | Entradas inválidas | O que a tela nunca enviaria, mas a URL aceita, recebe aviso no formulário ou erro 400, e não erro 500. Os testes fazem esses pedidos à aplicação inteira. | [`SegurancaIntegrationTest.java`](src/test/java/br/com/agendacultural/integracao/SegurancaIntegrationTest.java), [`MaxBytes.java`](src/main/java/br/com/agendacultural/usuario/MaxBytes.java) |
 | Backup testado | Um script perde dados de propósito e recupera pelo backup a cada push. Restaurar não apaga o banco atual. | [`testar-backup.sh`](scripts/testar-backup.sh), [`restaurar.sh`](scripts/restaurar.sh) |
-| Testes com banco real | 209 testes automáticos no servidor, 111 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
+| Testes com banco real | 211 testes automáticos no servidor, 113 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
 
 ## Ciclo de um evento
 
@@ -74,7 +74,8 @@ Acesse http://localhost:8080. A agenda já abre com locais e eventos **fictício
 - [x] Páginas públicas em React, com carrossel de destaques
 - [x] Prévia com imagem ao compartilhar um evento
 - [x] Login, cadastro e pedido de organizador em React
-- [ ] Área do organizador e administração em React
+- [x] Locais do organizador em React
+- [ ] Eventos do organizador e administração em React
 - [ ] Deploy público
 
 ## Documentação

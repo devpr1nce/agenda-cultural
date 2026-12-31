@@ -45,6 +45,14 @@ export const consultas = {
   bairros: queryOptions({ queryKey: ['bairros'], queryFn: ({ signal }) => api.bairros(signal), ...RARO }),
   sessao: queryOptions({ queryKey: ['sessao'], queryFn: ({ signal }) => api.sessao(signal) }),
   solicitacao: queryOptions({ queryKey: [...DA_CONTA, 'solicitacao'], queryFn: ({ signal }) => api.solicitacao(signal) }),
+  meusLocais: queryOptions({ queryKey: [...DA_CONTA, 'locais'], queryFn: ({ signal }) => api.meusLocais(signal) }),
+  /**
+   * Para preencher um formulário: sempre busca ao abrir, porque dados velhos desfariam a edição anterior,
+   * e não busca de novo enquanto a pessoa escreve.
+   */
+  localParaEditar: (id: string) => queryOptions({
+    queryKey: [...DA_CONTA, 'local', id], queryFn: ({ signal }) => api.localParaEditar(id, signal), staleTime: Infinity, gcTime: 0,
+  }),
   vitrine: queryOptions({ queryKey: ['vitrine'], queryFn: ({ signal }) => api.vitrine(signal) }),
   eventos: (filtros: string) =>
     queryOptions({ queryKey: ['eventos', filtros], queryFn: ({ signal }) => api.eventos(filtros, signal) }),

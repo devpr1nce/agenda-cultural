@@ -60,7 +60,7 @@ public class SecurityConfig {
                 // Documentação da API: fora do perfil dev, o springdoc fica desligado e estes endereços não existem.
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/organizador/**").hasAnyRole("ORGANIZADOR", "ADMIN")
+                .requestMatchers("/organizador/**", "/api/v1/organizador/**").hasAnyRole("ORGANIZADOR", "ADMIN")
                 .anyRequest().authenticated())
             // A página pedida vai no endereço do login, e não na sessão: assim o React também a conhece.
             .requestCache(RequestCacheConfigurer::disable)

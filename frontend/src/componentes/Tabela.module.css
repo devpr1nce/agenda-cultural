@@ -1,0 +1,18 @@
+.tabela { width: 100%; border-collapse: collapse; background: var(--papel); border-radius: var(--canto-10); }
+.tabela th, .tabela td { padding: var(--espaco-8) var(--espaco-16); border-top: 1px solid var(--linha); text-align: left; overflow-wrap: anywhere; }
+.tabela thead th { padding-block: var(--espaco-12); border-top: 0; color: var(--tinta-suave); font-size: var(--letra-14); }
+.tabela tbody th { font-weight: 500; }
+.acoes { display: flex; flex-wrap: wrap; gap: 0 var(--espaco-8); margin-left: calc(-1 * var(--espaco-8)); }
+
+@media (max-width: 900px) {
+  .tabela, .tabela tr, .tabela th, .tabela td { display: block; }
+  .tabela { background: none; }
+  .tabela thead { display: none; }
+  .tabela tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--espaco-16); }
+  .tabela tr { display: flex; flex-direction: column; padding: var(--espaco-16); background: var(--papel); border-radius: var(--canto-10); }
+  .tabela th, .tabela td { padding: var(--espaco-4) 0; border: 0; }
+  .tabela tbody th { font-size: var(--letra-18); font-weight: 600; }
+  .tabela td[data-rotulo] { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--espaco-8); justify-items: start; }
+  .tabela td[data-rotulo]::before { content: attr(data-rotulo); color: var(--tinta-suave); }
+  .tabela td:last-child { margin-top: auto; }
+}
