@@ -14,6 +14,9 @@ import { Entrar } from './paginas/Entrar';
 import { Eventos } from './paginas/Eventos';
 import { Locais } from './paginas/Locais';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
+import { AreaDoOrganizador } from './paginas/organizador/AreaDoOrganizador';
+import { EditarLocal } from './paginas/organizador/EditarLocal';
+import { MeusLocais } from './paginas/organizador/MeusLocais';
 import { PaginaLocal } from './paginas/PaginaLocal';
 
 /**
@@ -43,8 +46,8 @@ function Moldura() {
   async function sair() {
     try {
       await api.sair();
-      // Sai antes da página da conta: como visitante, ela mandaria para o login.
-      if (pathname.startsWith('/conta/')) await navegar('/eventos', { flushSync: true });
+      // Sai antes das páginas que exigem login: como visitante, elas mandariam para o login.
+      if (/^\/(conta|organizador)\//.test(pathname)) await navegar('/eventos', { flushSync: true });
       await trocarUsuario(cache, null);
       avisar('Você saiu da sua conta');
     } catch (erro) {
@@ -81,6 +84,11 @@ export const rotas: RouteObject[] = [
     { path: '/login', Component: Entrar },
     { path: '/registro', Component: CriarConta },
     { path: '/conta/organizador', Component: Divulgar },
+    { path: '/organizador/locais', Component: AreaDoOrganizador, children: [
+      { index: true, Component: MeusLocais },
+      { path: 'novo', Component: EditarLocal },
+      { path: ':id/editar', Component: EditarLocal },
+    ] },
     { path: '/organizador/*', loader: abrirNoServidor },
     { path: '/admin/*', loader: abrirNoServidor },
     ...soEmDesenvolvimento,

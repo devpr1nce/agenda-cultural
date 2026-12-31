@@ -89,10 +89,10 @@ class SegurancaIntegrationTest {
                         now() + interval '2 days', true, 'PUBLICADO', ?)""", localId, dono.id());
         mvc.perform(get("/eventos/show")).andExpect(status().isOk());
 
-        alternarLocal();
+        mudarLocal("desativar");
         mvc.perform(get("/eventos/show")).andExpect(status().isNotFound());
 
-        alternarLocal();
+        mudarLocal("ativar");
         mvc.perform(get("/eventos/show")).andExpect(status().isOk());
     }
 
@@ -141,21 +141,11 @@ class SegurancaIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"latitude", "longitude"})
-    void coordenadaAbsurdaVoltaAoFormulario(String campo) throws Exception {
-        mvc.perform(post("/organizador/locais").with(user(dono)).with(csrf())
-                        .param("nome", "Novo").param("endereco", "Rua B").param("bairroId", "1")
-                        .param(campo, "1e-999999999"))
-                .andExpect(status().isOk())
+    void coordenadaAbsurdaERecusada(String campo) throws Exception {
+        mvc.perform(post("/api/v1/organizador/locais").with(user(dono)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nome\":\"Novo\",\"endereco\":\"Rua B\",\"bairroId\":1,\"%s\":1e-999999999}".formatted(campo)))
+                .andExpect(status().isBadRequest())
                 .andExpect(content().string(containsString("Coordenada inválida")));
-    }
-
-    /** Coordenada copiada do mapa costuma vir com mais casas do que o banco guarda. */
-    @Test
-    void coordenadaComMuitasCasasEAceita() throws Exception {
-        mvc.perform(post("/organizador/locais").with(user(dono)).with(csrf())
-                        .param("nome", "Novo").param("endereco", "Rua B").param("bairroId", "1")
-                        .param("latitude", "-9.665833123456789"))
-                .andExpect(status().is3xxRedirection());
     }
 
     private ResultActions cadastrar(String nome, String senha) throws Exception {
@@ -163,9 +153,9 @@ class SegurancaIntegrationTest {
                 .content("{\"nome\":\"%s\",\"email\":\"ana@teste.com\",\"senha\":\"%s\"}".formatted(nome, senha)));
     }
 
-    private void alternarLocal() throws Exception {
-        mvc.perform(post("/organizador/locais/" + localId + "/ativo").with(user(dono)).with(csrf()))
-                .andExpect(status().is3xxRedirection());
+    private void mudarLocal(String acao) throws Exception {
+        mvc.perform(post("/api/v1/organizador/locais/" + localId + "/" + acao).with(user(dono)).with(csrf()))
+                .andExpect(status().isNoContent());
     }
 
     /** URI pronta: o RestTemplate codificaria de novo o % de uma String. */

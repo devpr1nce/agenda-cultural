@@ -103,6 +103,62 @@ export interface LocalDoEvento {
   slug: string;
 }
 
+export interface LocalDoOrganizador {
+  ativo: boolean;
+  bairro: string;
+  /** @format int64 */
+  id: number;
+  nome: string;
+  slug: string;
+}
+
+export interface LocalForm {
+  /** @format int64 */
+  bairroId: number;
+  /**
+   * @minLength 0
+   * @maxLength 2000
+   */
+  descricao: string | null;
+  /**
+   * @minLength 0
+   * @maxLength 200
+   */
+  endereco: string;
+  /**
+   * @minLength 0
+   * @maxLength 80
+   * @pattern ^$|^@?[A-Za-z0-9._]+$
+   */
+  instagram: string | null;
+  /**
+   * @min -90
+   * @max 90
+   */
+  latitude: number | null;
+  /**
+   * @min -180
+   * @max 180
+   */
+  longitude: number | null;
+  /**
+   * @minLength 0
+   * @maxLength 120
+   */
+  nome: string;
+  /**
+   * @minLength 0
+   * @maxLength 200
+   * @pattern ^$|^https?://.+
+   */
+  site: string | null;
+  /**
+   * @minLength 0
+   * @maxLength 20
+   */
+  telefone: string | null;
+}
+
 export interface LocalResumo {
   bairro: string;
   descricao: string | null;

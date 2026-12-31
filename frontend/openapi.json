@@ -89,7 +89,7 @@
     },
     "/api/v1/contas" : {
       "post" : {
-        "operationId" : "criar",
+        "operationId" : "criar_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -278,6 +278,141 @@
           }
         },
         "tags" : [ "local-api-controller" ]
+      }
+    },
+    "/api/v1/organizador/locais" : {
+      "get" : {
+        "operationId" : "meusLocais",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LocalDoOrganizador"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "organizador-local-api-controller" ]
+      },
+      "post" : {
+        "operationId" : "criar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocalForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "organizador-local-api-controller" ]
+      }
+    },
+    "/api/v1/organizador/locais/{id}" : {
+      "get" : {
+        "operationId" : "paraEditar",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LocalForm"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "organizador-local-api-controller" ]
+      },
+      "put" : {
+        "operationId" : "atualizar",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocalForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "organizador-local-api-controller" ]
+      }
+    },
+    "/api/v1/organizador/locais/{id}/ativar" : {
+      "post" : {
+        "operationId" : "ativar",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "organizador-local-api-controller" ]
+      }
+    },
+    "/api/v1/organizador/locais/{id}/desativar" : {
+      "post" : {
+        "operationId" : "desativar",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "organizador-local-api-controller" ]
       }
     },
     "/api/v1/sessao" : {
@@ -621,6 +756,80 @@
           }
         },
         "required" : [ "bairro", "nome", "slug" ]
+      },
+      "LocalDoOrganizador" : {
+        "type" : "object",
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "bairro" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "ativo", "bairro", "id", "nome", "slug" ]
+      },
+      "LocalForm" : {
+        "type" : "object",
+        "properties" : {
+          "bairroId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "descricao" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "endereco" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "instagram" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "^$|^@?[A-Za-z0-9._]+$"
+          },
+          "latitude" : {
+            "type" : [ "number", "null" ],
+            "maximum" : 90,
+            "minimum" : -90
+          },
+          "longitude" : {
+            "type" : [ "number", "null" ],
+            "maximum" : 180,
+            "minimum" : -180
+          },
+          "nome" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "site" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "^$|^https?://.+"
+          },
+          "telefone" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 20,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "bairroId", "descricao", "endereco", "instagram", "latitude", "longitude", "nome", "site", "telefone" ]
       },
       "LocalResumo" : {
         "type" : "object",

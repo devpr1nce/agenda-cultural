@@ -1,0 +1,5 @@
+.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-16); margin-bottom: var(--espaco-24); }
+.aviso { margin-bottom: var(--espaco-16); }
+.esqueleto { height: 16rem; border-radius: var(--canto-10); background: var(--neutro-fundo); }
+.formulario { max-width: 42rem; }
+.par { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--espaco-16); align-items: start; }

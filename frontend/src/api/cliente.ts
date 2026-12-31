@@ -1,4 +1,5 @@
-import type { BairroResposta, CategoriaResposta, CsrfResposta, EventoDetalhe, LocalDetalhe, LocalResumo,
+import type { BairroResposta, CategoriaResposta, CsrfResposta, EventoDetalhe, LocalDetalhe, LocalDoOrganizador,
+  LocalForm, LocalResumo,
   LoginPedido, PaginaRespostaEventoResumo, RegistroForm, SessaoResposta, SiteResposta, SolicitacaoForm,
   SolicitacaoResposta, Vitrine } from './tipos';
 
@@ -66,5 +67,11 @@ export const api = {
   solicitacao: (sinal?: AbortSignal) => ler<SolicitacaoResposta>('/conta/solicitacao', sinal),
   solicitar: (dados: SolicitacaoForm) => escrever('POST', '/conta/solicitacao', dados),
   sair: () => escrever('DELETE', '/sessao'),
+  meusLocais: (sinal?: AbortSignal) => ler<LocalDoOrganizador[]>('/organizador/locais', sinal),
+  localParaEditar: (id: string, sinal?: AbortSignal) => ler<LocalForm>(`/organizador/locais/${encodeURIComponent(id)}`, sinal),
+  criarLocal: (dados: LocalForm) => escrever('POST', '/organizador/locais', dados),
+  salvarLocal: (id: string, dados: LocalForm) => escrever('PUT', `/organizador/locais/${encodeURIComponent(id)}`, dados),
+  ativarLocal: (id: number) => escrever('POST', `/organizador/locais/${id}/ativar`),
+  desativarLocal: (id: number) => escrever('POST', `/organizador/locais/${id}/desativar`),
   categorias: (sinal?: AbortSignal) => ler<CategoriaResposta[]>('/categorias', sinal),
 };

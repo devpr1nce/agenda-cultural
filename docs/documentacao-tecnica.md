@@ -105,11 +105,17 @@ Rotas da conta. Toda escrita exige o token de `GET /csrf`, no cabeçalho que ele
 - `POST /contas`: cria conta.
 - `GET` e `POST /conta/solicitacao`: vê e envia o pedido de organizador. Exige login.
 
+Rotas do organizador. Cada um só mexe no que é seu, e o admin, em tudo:
+
+- `GET` e `POST /organizador/locais`: lista e cadastra.
+- `GET` e `PUT /organizador/locais/{id}`: lê e edita.
+- `POST /organizador/locais/{id}/ativar` e `/desativar`: muda a situação.
+
 O restante da API está na [proposta do front-end](superpowers/specs/2026-12-31-frontend-react-api-design.md).
 
 ## Front-end
 
-As novas telas ficam em `frontend/`, em React com TypeScript. As páginas públicas, o login, o cadastro e o pedido de organizador já são novos. A área do organizador e a administração ainda são do Thymeleaf. Com `docker compose up --build`, o front-end é compilado e servido pela própria aplicação, sem passo extra.
+As novas telas ficam em `frontend/`, em React com TypeScript. As páginas públicas, as da conta e os locais do organizador já são novos. Os eventos do organizador e a administração ainda são do Thymeleaf. Com `docker compose up --build`, o front-end é compilado e servido pela própria aplicação, sem passo extra.
 
 Para mudar as telas, use o Vite, que atualiza o navegador a cada arquivo salvo.
 
@@ -127,7 +133,7 @@ Em <http://localhost:5173/referencia> fica a página com todos os componentes, c
 
 - **Estilo:** use os valores de `src/estilos/tokens.css`, e não números ou cores soltas. Cada componente tem o seu `.module.css`.
 - **Testes e verificação:** `npm test`, `npm run lint` e `npm run build`.
-- **Testes no navegador:** `npm run e2e`, com a aplicação no ar pelo `docker compose up --build` e o Chrome instalado. A cada execução, eles criam duas contas `teste-…@agenda.local` com um pedido de organizador. Use só em ambiente de desenvolvimento.
+- **Testes no navegador:** `npm run e2e`, com a aplicação no ar pelo `docker compose up --build` e o Chrome instalado. A cada execução, eles criam duas contas `teste-…@agenda.local`, com um pedido de organizador cada, e dois locais desativados. Use só em ambiente de desenvolvimento.
 - **Quando a API mudar,** atualize o contrato e os tipos. Sem isso, o CI falha:
 
 ```bash
@@ -262,7 +268,7 @@ O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor
 ./mvnw verify
 ```
 
-São 209 testes: 98 unitários e 111 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 211 testes: 98 unitários e 113 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 

@@ -17,7 +17,7 @@ const LINKS: LinkDoMenu[] = [
   { para: '/eventos', texto: 'Eventos', react: true },
   { para: '/locais', texto: 'Locais', react: true },
   { para: '/organizador/eventos', texto: 'Meus eventos', papeis: ['ORGANIZADOR', 'ADMIN'] },
-  { para: '/organizador/locais', texto: 'Meus locais', papeis: ['ORGANIZADOR', 'ADMIN'] },
+  { para: '/organizador/locais', texto: 'Meus locais', papeis: ['ORGANIZADOR', 'ADMIN'], react: true },
   { para: '/admin/solicitacoes', texto: 'Administração', papeis: ['ADMIN'] },
   { para: '/conta/organizador', texto: 'Quero divulgar eventos', papeis: ['USUARIO'], react: true },
 ];
