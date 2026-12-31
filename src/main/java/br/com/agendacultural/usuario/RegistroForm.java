@@ -16,7 +16,9 @@ public class RegistroForm {
     private String email;
 
     @NotBlank(message = "Informe uma senha")
-    @Size(min = 8, max = 72, message = "A senha precisa ter de 8 a 72 caracteres")
+    @Size(min = 8, message = "A senha precisa ter pelo menos 8 caracteres")
+    // Limite do BCrypt, que conta bytes e não caracteres.
+    @MaxBytes(value = 72, message = "Senha longa demais. Use até 72 caracteres; letras com acento e emojis contam mais de um")
     private String senha;
 
     public String getNome() { return nome; }

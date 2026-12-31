@@ -100,7 +100,7 @@ O docker compose lê `DB_NAME`, `DB_USER` e `DB_PASSWORD` de um arquivo `.env`. 
 ./mvnw verify
 ```
 
-São 94 testes: 74 unitários e 20 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 103 testes: 76 unitários e 27 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -149,6 +149,9 @@ Toda decisão tem um ganho e um custo.
 | **Encerramento em um único `UPDATE`**, disparado por `@Scheduled` ao iniciar e a cada hora | Não carrega eventos na memória, e duas instâncias rodando juntas não causam erro nem efeito extra. | A regra fica na consulta, fora da entidade, e o `@PreUpdate` não dispara. O status pode atrasar até uma hora, mas a agenda não é afetada, porque já filtra pelo horário de fim. |
 | **Evento recorrente como série + um evento por data** ([detalhes](decisoes/eventos-recorrentes.md)) | Cada data pode ser cancelada ou remarcada sozinha, e agenda, filtros e encerramento funcionam sem mudança. | Os dados se repetem em cada data, e mudar todas exige editar uma a uma. |
 | **Evento publicado não aceita fim no passado** | Um erro de digitação na edição não encerra o evento para sempre. | Não dá para corrigir os dados de um evento que já terminou. |
+| **Local desativado tira do ar também o link direto dos seus eventos** | Agenda, página do local e página do evento seguem a mesma regra. | Quem guardou o link vê "Página não encontrada", sem saber o motivo. Ao reativar o local, o link volta. |
+| **Limite da senha em bytes** (`@MaxBytes`), igual ao do BCrypt | O cadastro avisa no campo em vez de falhar. | A regra é menos intuitiva: letras com acento e emojis contam mais de um. |
+| **Caractere nulo barrado no firewall do Spring Security** | Uma regra só protege todas as consultas e formulários. | A resposta é um erro 400 genérico, sem apontar o campo. |
 
 ## Roadmap
 
@@ -157,7 +160,8 @@ Toda decisão tem um ganho e um custo.
 - [x] Job que encerra eventos passados
 - [x] Eventos recorrentes (semanais e quinzenais)
 - [ ] Editar todas as datas de uma série e repetição mensal
-- [ ] Revisão de segurança para produção
+- [x] Primeira revisão de segurança do código
+- [ ] Configuração de segurança do ambiente de produção
 - [ ] Deploy público
 - [ ] Favoritos e seguir locais
 - [ ] Solicitação de perfil organizador e moderação pelo admin

@@ -6,6 +6,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.firewall.StrictHttpFirewall;
 
 /**
  * Login por sessão (formulário + cookie JSESSIONID).
@@ -31,6 +32,17 @@ public class SecurityConfig {
                 .logoutSuccessUrl("/eventos?saiu")
                 .permitAll());
         return http.build();
+    }
+
+    /**
+     * Mantém as regras padrão do Spring Security e recusa também o caractere nulo nos parâmetros.
+     * O PostgreSQL não o aceita em textos, então barrar aqui protege todas as consultas e formulários.
+     */
+    @Bean
+    StrictHttpFirewall httpFirewall() {
+        StrictHttpFirewall firewall = new StrictHttpFirewall();
+        firewall.setAllowedParameterValues(valor -> valor == null || valor.indexOf('\0') < 0);
+        return firewall;
     }
 
     @Bean
