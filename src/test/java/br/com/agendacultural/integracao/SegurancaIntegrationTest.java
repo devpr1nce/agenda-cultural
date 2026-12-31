@@ -125,6 +125,43 @@ class SegurancaIntegrationTest {
         assertThat(resposta.getBody()).contains("Não entendemos este pedido");
     }
 
+    /** Atrás do proxy, a aplicação recebe HTTP puro e só sabe do HTTPS pelo cabeçalho X-Forwarded-Proto. */
+    @Test
+    void atrasDoProxyHttpsProtegeCookieEPagina() {
+        HttpHeaders resposta = http.exchange(RequestEntity.get(URI.create("http://localhost:" + porta + "/login"))
+                .header("X-Forwarded-Proto", "https").build(), String.class).getHeaders();
+
+        assertThat(resposta.getFirst(HttpHeaders.SET_COOKIE)).contains("JSESSIONID", "Secure", "HttpOnly", "SameSite=Lax");
+        assertThat(resposta.getFirst("Strict-Transport-Security")).contains("max-age=").doesNotContain("includeSubDomains");
+        assertThat(resposta.getFirst("Content-Security-Policy"))
+                .contains("default-src 'self'", "frame-ancestors 'none'").doesNotContain("unsafe-inline");
+    }
+
+    @Test
+    void scriptDosFiltrosEPublico() {
+        // Pelo conteúdo: um arquivo protegido também responderia 200, com a tela de login.
+        assertThat(abrir("/js/filtros.js").getBody()).contains("data-envia");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"latitude", "longitude"})
+    void coordenadaAbsurdaVoltaAoFormulario(String campo) throws Exception {
+        mvc.perform(post("/organizador/locais").with(user(dono)).with(csrf())
+                        .param("nome", "Novo").param("endereco", "Rua B").param("bairroId", "1")
+                        .param(campo, "1e-999999999"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Coordenada inválida")));
+    }
+
+    /** Coordenada copiada do mapa costuma vir com mais casas do que o banco guarda. */
+    @Test
+    void coordenadaComMuitasCasasEAceita() throws Exception {
+        mvc.perform(post("/organizador/locais").with(user(dono)).with(csrf())
+                        .param("nome", "Novo").param("endereco", "Rua B").param("bairroId", "1")
+                        .param("latitude", "-9.665833123456789"))
+                .andExpect(status().is3xxRedirection());
+    }
+
     private void alternarLocal() throws Exception {
         mvc.perform(post("/organizador/locais/" + localId + "/ativo").with(user(dono)).with(csrf()))
                 .andExpect(status().is3xxRedirection());

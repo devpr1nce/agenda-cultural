@@ -1,0 +1,52 @@
+# Produção em um servidor próprio (VPS), com HTTPS automático.
+# Uso: docker compose -f docker-compose.prod.yml up -d --build
+# Só o Caddy fica exposto na internet. Banco e aplicação ficam na rede interna.
+
+# Nome próprio: não compartilha containers nem dados com o compose de desenvolvimento.
+name: agenda-producao
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-agenda}
+      POSTGRES_USER: ${DB_USER:-agenda}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no arquivo .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-agenda} -d ${DB_NAME:-agenda}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-agenda}
+      DB_USER: ${DB_USER:-agenda}
+      DB_PASSWORD: ${DB_PASSWORD}
+      IBGE_IMPORTAR: ${IBGE_IMPORTAR:-}
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMINIO: ${DOMINIO:?defina DOMINIO no arquivo .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_dados:/data
+
+volumes:
+  pgdata:
+  caddy_dados:

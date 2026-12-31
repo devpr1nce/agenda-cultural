@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -30,9 +31,12 @@ public class LocalForm {
     private Long bairroId;
 
     @DecimalMin("-90") @DecimalMax("90")
+    // Muitas casas são aceitas, e o banco arredonda. O limite só barra valores como 1e-999999999.
+    @Digits(integer = 3, fraction = 30, message = "Coordenada inválida")
     private BigDecimal latitude;
 
     @DecimalMin("-180") @DecimalMax("180")
+    @Digits(integer = 3, fraction = 30, message = "Coordenada inválida")
     private BigDecimal longitude;
 
     @Size(max = 20)

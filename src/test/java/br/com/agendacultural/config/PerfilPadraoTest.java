@@ -21,6 +21,8 @@ class PerfilPadraoTest {
             assertThat(fonte.getProperty("spring.application.name")).isEqualTo("agenda-cultural");
             assertThat(fonte.getProperty("spring.profiles.default")).isNull();
             assertThat(fonte.getProperty("spring.profiles.active")).isNull();
+            // Sem valor padrão: a senha do banco precisa vir do ambiente.
+            assertThat(fonte.getProperty("spring.datasource.password")).hasToString("${DB_PASSWORD}");
         });
     }
 }

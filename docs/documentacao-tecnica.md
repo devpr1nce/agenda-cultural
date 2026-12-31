@@ -7,6 +7,7 @@ Material de consulta para rodar, testar e entender o projeto. A apresentação e
 - [Eventos de demonstração](#eventos-de-demonstração)
 - [Publicar um evento](#publicar-um-evento)
 - [Configuração](#configuração)
+- [Produção](#produção)
 - [Testes](#testes)
 - [Stack](#stack)
 - [Estrutura](#estrutura)
@@ -36,7 +37,7 @@ docker compose up -d db
 
 No Prompt de Comando do Windows, use `mvnw.cmd spring-boot:run`. Esse comando já usa o perfil `dev`.
 
-Na IDE, execute a classe `AgendaCulturalApplication` com a variável de ambiente `SPRING_PROFILES_ACTIVE=dev`. Sem ela, a aplicação sobe sem os usuários e eventos de demonstração.
+Na IDE, execute a classe `AgendaCulturalApplication` com a variável de ambiente `SPRING_PROFILES_ACTIVE=dev`. Sem ela, a aplicação usa a configuração de produção e não sobe sem a conexão do banco.
 
 ### Parar e recomeçar
 
@@ -52,7 +53,7 @@ docker compose down -v   # para tudo e apaga os dados do banco
 | admin@agenda.local | senha123 | ADMIN |
 | organizador@agenda.local | senha123 | ORGANIZADOR |
 
-Eles são criados ao iniciar no perfil `dev`, que o docker compose e o `./mvnw spring-boot:run` já ativam. Servem só para uso local: em produção, não ative esse perfil. Fora desses dois casos, a aplicação sobe sem perfil e não cria nenhum usuário.
+Eles são criados ao iniciar no perfil `dev`, que o docker compose e o `./mvnw spring-boot:run` já ativam. Servem só para uso local: em produção, não ative esse perfil. Fora desses dois casos, vale a configuração de [produção](#produção), que não cria nenhum usuário.
 
 Quem se cadastra pela tela recebe o papel USUARIO, que ainda não dá acesso à área do organizador.
 
@@ -105,13 +106,44 @@ Os 49 bairros de Maceió vêm prontos na migration `V9`. Para usar outra cidade:
 
 Os dados são do Censo 2022, na API pública do IBGE. Alguns municípios, como São Paulo e Brasília, não têm bairros nessa base. Se o IBGE estiver fora do ar, o erro vai para o log e a aplicação sobe normalmente.
 
+## Produção
+
+Sem o perfil `dev`, valem as regras de produção:
+
+- `DB_URL`, `DB_USER` e `DB_PASSWORD` são obrigatórias. A aplicação não sobe se faltar alguma ou se a senha for a de exemplo. Os padrões da tabela acima só valem no perfil `dev` e no compose de desenvolvimento.
+- O cookie de sessão só trafega por HTTPS. Sem HTTPS, o login não funciona.
+- A política de conteúdo (CSP) bloqueia scripts e estilos escritos dentro do HTML. Coloque-os em `static/js` e `static/css`.
+
+### Em um servidor próprio (VPS)
+
+Precisa de Docker, das portas 80 e 443 livres e de um domínio apontando para o servidor.
+
+1. Copie `.env.example` para `.env` e defina `DOMINIO` e uma `DB_PASSWORD` nova. Se a senha tiver `$`, escreva-a entre aspas simples.
+2. Suba tudo:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+O Caddy obtém e renova o certificado HTTPS sozinho. Só ele fica exposto na internet.
+
+### Em outra hospedagem
+
+Defina as três variáveis do banco e use o `Dockerfile`. O proxy da hospedagem precisa enviar `X-Forwarded-Proto` e alcançar a aplicação por um IP de rede interna. Se o HTTPS não usar a porta 443, ele também precisa enviar `X-Forwarded-Port`.
+
+### Ainda falta antes de abrir ao público
+
+- Limitar tentativas de login e cadastro.
+- Criar o primeiro admin e aprovar organizadores pelo sistema.
+- Fazer backup do banco (volume `pgdata`).
+
 ## Testes
 
 ```bash
 ./mvnw verify
 ```
 
-São 118 testes: 85 unitários e 33 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 129 testes: 91 unitários e 38 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -164,6 +196,8 @@ Toda decisão tem um ganho e um custo.
 | **Local desativado tira do ar também o link direto dos seus eventos** | Agenda, página do local e página do evento seguem a mesma regra. | Quem guardou o link vê "Página não encontrada", sem saber o motivo. Ao reativar o local, o link volta. |
 | **Limite da senha em bytes** (`@MaxBytes`), igual ao do BCrypt | O cadastro avisa no campo em vez de falhar. | A regra é menos intuitiva: letras com acento e emojis contam mais de um. |
 | **Caractere nulo barrado no firewall do Spring Security** | Uma regra só protege todas as consultas e formulários. | A resposta é um erro 400 genérico, sem apontar o campo. |
+| **Produção é o padrão, e o perfil `dev` é quem afrouxa** | Esquecer uma variável impede a aplicação de subir, em vez de deixá-la insegura. | Rodar pela IDE exige escolher o perfil `dev`. |
+| **CSP sem código embutido no HTML** | Um script injetado em uma página não executa. | Todo JavaScript precisa ficar em arquivo próprio. |
 
 ## Roadmap
 
@@ -176,7 +210,8 @@ Toda decisão tem um ganho e um custo.
 - [ ] Filtro por cidade
 - [ ] Link para a página de compra do ingresso
 - [x] Primeira revisão de segurança do código
-- [ ] Configuração de segurança do ambiente de produção
+- [x] Configuração de segurança do ambiente de produção
+- [ ] Limite de tentativas de login e fim da sessão de contas desativadas
 - [ ] Deploy público
 - [ ] Favoritos e seguir locais
 - [ ] Solicitação de perfil organizador e moderação pelo admin

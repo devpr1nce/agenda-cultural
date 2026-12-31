@@ -28,7 +28,7 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 | Eventos recorrentes | A série guarda o evento base, e cada data é um evento próprio. A data prevista fica separada do início real, então remarcar não duplica a ocorrência. | [Decisão](docs/decisoes/eventos-recorrentes.md), [`SerieEvento.java`](src/main/java/br/com/agendacultural/evento/SerieEvento.java), [`SerieService.java`](src/main/java/br/com/agendacultural/evento/SerieService.java) |
 | Rotina agendada | Um `@Scheduled` chama o service, que encerra tudo em um único `UPDATE`. Rodar de novo não causa efeito extra. | [`EncerramentoJob.java`](src/main/java/br/com/agendacultural/evento/EncerramentoJob.java), [`EventoRepository.java`](src/main/java/br/com/agendacultural/evento/EventoRepository.java) |
 | Entradas inválidas | O que a tela nunca enviaria, mas a URL aceita, recebe aviso no formulário ou erro 400, e não erro 500. Os testes fazem esses pedidos à aplicação inteira. | [`SegurancaIntegrationTest.java`](src/test/java/br/com/agendacultural/integracao/SegurancaIntegrationTest.java), [`MaxBytes.java`](src/main/java/br/com/agendacultural/usuario/MaxBytes.java) |
-| Testes com banco real | 118 testes automáticos, 33 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
+| Testes com banco real | 129 testes automáticos, 38 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
 
 ## Ciclo de um evento
 
@@ -62,7 +62,8 @@ Acesse http://localhost:8080. A agenda já abre com locais e eventos **fictício
 - [x] Eventos recorrentes
 - [x] Bairros de Maceió e importador do IBGE
 - [x] Primeira revisão de segurança do código
-- [ ] Configuração de segurança do ambiente de produção
+- [x] Configuração de segurança do ambiente de produção
+- [ ] Limite de tentativas de login e aprovação de organizadores
 - [ ] Deploy público
 
 ## Documentação
