@@ -1,0 +1,45 @@
+/* Os valores do design system. Os componentes usam estes nomes, e não números ou cores soltas. */
+:root {
+  --tinta: #17153b;
+  --tinta-suave: #5a587a;
+  --papel: #ffffff;
+  --fundo: #f3f4f8;
+  --linha: #d9dbe6;
+  --borda-campo: #7a7c99;
+  --laranja: #ff8f2e;
+  --laranja-claro: #ffb163;
+  --areia: #ffe3b0;
+  --azul: #2f4bff;
+
+  --sucesso: #00664a;
+  --sucesso-fundo: #d3f3e7;
+  --erro: #b3230f;
+  --erro-fundo: #ffe1db;
+  --neutro-fundo: #e4e6f0;
+
+  --letra-14: 0.875rem;
+  --letra-16: 1rem;
+  --letra-18: 1.125rem;
+  --letra-24: 1.5rem;
+  --letra-32: 2rem;
+  --letra-48: 3rem;
+
+  --espaco-4: 0.25rem;
+  --espaco-8: 0.5rem;
+  --espaco-12: 0.75rem;
+  --espaco-16: 1rem;
+  --espaco-24: 1.5rem;
+  --espaco-32: 2rem;
+  --espaco-48: 3rem;
+  --espaco-64: 4rem;
+
+  --canto-6: 6px;
+  --canto-10: 10px;
+  --canto-capsula: 999px;
+
+  --toque: 2.75rem; /* 44 px: altura mínima do que se toca com o dedo */
+  --margem: max(var(--espaco-16), calc((100% - 1200px) / 2));
+
+  --titulo: 'Big Shoulders', 'Arial Narrow', sans-serif;
+  --texto: 'Instrument Sans', system-ui, sans-serif;
+}

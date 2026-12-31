@@ -1,0 +1,24 @@
+@import './tokens.css';
+
+@font-face { font-family: 'Big Shoulders'; src: url('/fonts/big-shoulders-display-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+
+*, ::before, ::after { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--tinta); font: var(--letra-16) / 1.5 var(--texto); }
+#raiz { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; padding: var(--espaco-32) var(--margem) var(--espaco-64); }
+
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 800; line-height: 1; text-wrap: balance; overflow-wrap: anywhere; }
+h1 { font-size: var(--letra-48); }
+h2 { font-size: var(--letra-32); }
+h3 { font-size: var(--letra-24); }
+
+a { color: var(--azul); text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+img { max-width: 100%; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

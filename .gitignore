@@ -8,3 +8,6 @@ target/
 *.log
 # Backups têm dados pessoais e nunca vão para o Git
 backups/
+# Front-end
+frontend/node_modules/
+frontend/dist/

@@ -1,0 +1,38 @@
+.card { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--papel); border-radius: var(--canto-10); overflow: hidden; }
+.card h3 a { color: inherit; text-decoration: none; }
+.card h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.card h3 a:focus-visible { outline: none; }
+.card:has(a:focus-visible) { outline: 3px solid var(--azul); outline-offset: 2px; }
+.card:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; }
+
+.capa { position: relative; container-type: inline-size; aspect-ratio: 4 / 3; overflow: hidden; background: var(--cor, var(--laranja)); color: var(--sobre, var(--tinta)); }
+.capa img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease-out; }
+.card:hover .capa img { transform: scale(1.04); }
+.cartaz { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--espaco-24); text-align: center; font: 900 min(var(--letra-48), 15cqi) / .9 var(--titulo); }
+.selo { position: absolute; left: var(--espaco-12); bottom: var(--espaco-12); padding: 0 var(--espaco-8); border-radius: var(--canto-6); background: var(--papel); color: var(--tinta); font-size: var(--letra-14); font-weight: 600; line-height: 1.7; }
+.seloCancelado { left: auto; right: var(--espaco-12); background: var(--erro); color: var(--papel); }
+
+.capa[data-categoria='musica-ao-vivo'] { --cor: #2f4bff; --sobre: #fff; }
+.capa[data-categoria='teatro'] { --cor: #c22d1b; --sobre: #fff; }
+.capa[data-categoria='stand-up'] { --cor: #ff7fb0; }
+.capa[data-categoria='festa'] { --cor: #d6248a; --sobre: #fff; }
+.capa[data-categoria='exposicao'] { --cor: #007a57; --sobre: #fff; }
+.capa[data-categoria='gastronomia'] { --cor: #ff9a1f; }
+
+.corpo { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: var(--espaco-12); padding: var(--espaco-16); }
+.data { display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-weight: 500; }
+.data strong { font: 900 var(--letra-48) / .95 var(--titulo); }
+.texto { color: var(--tinta-suave); }
+.texto h3 { margin-bottom: var(--espaco-8); color: var(--tinta); }
+.preco { margin-top: var(--espaco-4); color: var(--tinta); font-weight: 600; }
+
+.cancelado .capa img { filter: grayscale(1); opacity: .55; }
+.cancelado h3 { text-decoration: line-through; }
+
+.esqueleto .capa { background: var(--neutro-fundo); }
+.esqueleto i { display: block; height: var(--espaco-16); margin-bottom: var(--espaco-12); border-radius: var(--canto-6); background: var(--neutro-fundo); }
+.esqueleto .corpo > i { height: var(--espaco-64); }
+.esqueleto .texto i:first-child { height: var(--espaco-24); }
+.esqueleto .texto i:last-child { width: 60%; }
+.esqueleto .capa, .esqueleto i { animation: pulsar 1.2s ease-in-out infinite alternate; }
+@keyframes pulsar { to { opacity: .45; } }

@@ -1,6 +1,6 @@
 # Front-end em React e API REST
 
-**Situação:** aprovado em 31/12/2026. Etapas 0 e 1 prontas.
+**Situação:** aprovado em 31/12/2026. Etapas 0 e 1 prontas. Etapa 2 em andamento.
 
 **Objetivo:** ter telas interativas, com um carrossel de eventos no estilo dos serviços de streaming, alimentadas por uma API REST. Quem visita deve descobrir eventos sem precisar saber o que procurar.
 
@@ -47,12 +47,12 @@ Navegador ── Caddy (HTTPS) ── Spring Boot ─┬─ /api/v1/**   JSON
 |---|---|
 | Rotas | React Router |
 | Busca e cache de dados da API | TanStack Query |
-| Tipos da API | openapi-typescript, gerados a partir do OpenAPI |
+| Tipos da API | swagger-typescript-api, gerados a partir do OpenAPI |
 | Documentação da API | springdoc-openapi 2.x (linha compatível com Spring Boot 3.5) |
 | Testes | Vitest e Playwright |
 | Estilo | CSS próprio, com os tokens abaixo |
 
-O TypeScript fica na versão 5, exigida pelo openapi-typescript. O carrossel usa a rolagem do próprio navegador, sem biblioteca, como no protótipo.
+A primeira escolha para os tipos era o openapi-typescript, que deixou de receber correções de segurança. O TypeScript fica na versão 5, porque o typescript-eslint ainda não aceita a 7. O carrossel usa a rolagem do próprio navegador, sem biblioteca, como no protótipo.
 
 ## API REST
 

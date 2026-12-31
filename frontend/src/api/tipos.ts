@@ -1,0 +1,132 @@
+/* eslint-disable */
+/* tslint:disable */
+// @ts-nocheck
+/*
+ * ---------------------------------------------------------------
+ * ## THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API        ##
+ * ##                                                           ##
+ * ## AUTHOR: acacode                                           ##
+ * ## SOURCE: https://github.com/acacode/swagger-typescript-api ##
+ * ---------------------------------------------------------------
+ */
+
+export interface BairroResposta {
+  /** @format int64 */
+  id: number;
+  nome: string;
+}
+
+export interface CategoriaResposta {
+  /** @format int64 */
+  id: number;
+  nome: string;
+  slug: string;
+}
+
+export interface EventoDetalhe {
+  categoria: CategoriaResposta;
+  classificacao: string;
+  descricao: string | null;
+  /** @format date-time */
+  fim: string;
+  gratuito: boolean;
+  imagemCapaUrl: string | null;
+  /** @format date-time */
+  inicio: string;
+  local: LocalComEndereco;
+  precoMinimo: number | null;
+  /** @format date-time */
+  remarcadoDe: string | null;
+  repeticao: Repeticao | null;
+  slug: string;
+  status: "RASCUNHO" | "PUBLICADO" | "CANCELADO" | "ENCERRADO";
+  titulo: string;
+}
+
+export interface EventoResumo {
+  categoria: CategoriaResposta;
+  /** @format date-time */
+  fim: string;
+  gratuito: boolean;
+  imagemCapaUrl: string | null;
+  /** @format date-time */
+  inicio: string;
+  local: LocalDoEvento;
+  precoMinimo: number | null;
+  slug: string;
+  status: "RASCUNHO" | "PUBLICADO" | "CANCELADO" | "ENCERRADO";
+  titulo: string;
+}
+
+export interface Fileira {
+  eventos: EventoResumo[];
+  filtro: FiltroDaFileira;
+  titulo: string;
+}
+
+export interface FiltroDaFileira {
+  /** @format int64 */
+  categoriaId: number | null;
+  gratuito: boolean | null;
+  periodo: "PROXIMOS" | "HOJE" | "AMANHA" | "FIM_DE_SEMANA" | null;
+}
+
+export interface LocalComEndereco {
+  bairro: string;
+  endereco: string;
+  nome: string;
+  slug: string;
+}
+
+export interface LocalDetalhe {
+  bairro: string;
+  descricao: string | null;
+  endereco: string;
+  eventos: EventoResumo[];
+  instagram: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  nome: string;
+  site: string | null;
+  slug: string;
+  telefone: string | null;
+}
+
+export interface LocalDoEvento {
+  bairro: string;
+  nome: string;
+  slug: string;
+}
+
+export interface LocalResumo {
+  bairro: string;
+  descricao: string | null;
+  nome: string;
+  slug: string;
+}
+
+export interface PaginaRespostaEventoResumo {
+  itens: EventoResumo[];
+  /** @format int32 */
+  pagina: number;
+  /** @format int64 */
+  totalItens: number;
+  /** @format int32 */
+  totalPaginas: number;
+}
+
+export interface Repeticao {
+  /** @format date */
+  ate: string;
+  descricao: string;
+}
+
+export interface SiteResposta {
+  onde: string;
+  zona: string;
+}
+
+export interface Vitrine {
+  destaques: EventoResumo[];
+  fileiras: Fileira[];
+}

@@ -5,25 +5,26 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 import br.com.agendacultural.catalogo.CatalogoApiController.CategoriaResposta;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /** A página de um evento. Os mesmos dados, e nas mesmas condições, de templates/eventos/detalhe.html. */
 public record EventoDetalhe(
         String slug,
         String titulo,
-        String descricao,
+        @Schema(nullable = true) String descricao,
         Instant inicio,
         Instant fim,
         /* Data original, só em evento publicado que mudou de dia ou horário. */
-        Instant remarcadoDe,
+        @Schema(nullable = true) Instant remarcadoDe,
         StatusEvento status,
         boolean gratuito,
-        BigDecimal precoMinimo,
+        @Schema(nullable = true) BigDecimal precoMinimo,
         String classificacao,
-        String imagemCapaUrl,
+        @Schema(nullable = true) String imagemCapaUrl,
         CategoriaResposta categoria,
         LocalComEndereco local,
         /* Só em data de uma série publicada. */
-        Repeticao repeticao) {
+        @Schema(nullable = true) Repeticao repeticao) {
 
     public record LocalComEndereco(String slug, String nome, String bairro, String endereco) {
     }

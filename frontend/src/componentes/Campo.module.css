@@ -1,0 +1,10 @@
+.campo { display: flex; flex-direction: column; gap: var(--espaco-4); min-width: 0; }
+.campo label { font-weight: 600; }
+.dica { font-size: var(--letra-14); color: var(--tinta-suave); }
+.erro { font-size: var(--letra-14); color: var(--erro); }
+.entrada {
+  width: 100%; min-height: var(--toque); padding: var(--espaco-8) var(--espaco-12);
+  background: var(--papel); border: 1px solid var(--borda-campo); border-radius: var(--canto-10);
+}
+.entrada[aria-invalid] { border: 2px solid var(--erro); }
+textarea.entrada { resize: vertical; }
