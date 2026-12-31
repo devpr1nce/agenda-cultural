@@ -1,0 +1,22 @@
+.abertura {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--espaco-32); align-items: center;
+  padding: var(--espaco-32) 0 var(--espaco-48) var(--margem);
+  background: linear-gradient(var(--areia), var(--areia)) bottom / 100% 5rem no-repeat, url('/img/confete.svg') left top / 480px, var(--laranja);
+}
+.texto h1 { margin-bottom: var(--espaco-24); font-size: clamp(3.25rem, 6.4vw, 6rem); font-weight: 900; line-height: .9; }
+.cena { display: block; width: 100%; }
+
+.pagina { padding: var(--espaco-32) 0 var(--espaco-48); }
+.miolo { padding: 0 var(--margem); }
+.miolo + * { margin-top: var(--espaco-24); }
+.topo { display: flex; justify-content: space-between; align-items: center; gap: var(--espaco-16); margin-bottom: var(--espaco-16); font-weight: 600; }
+.topo p { scroll-margin-top: var(--espaco-32); }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: var(--espaco-24); }
+.miolo h2 { margin-bottom: var(--espaco-8); }
+.paginas { display: flex; align-items: center; justify-content: center; gap: var(--espaco-24); margin-top: var(--espaco-32); }
+.paginas a { display: flex; align-items: center; min-height: var(--toque); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .abertura { grid-template-columns: minmax(0, 1fr); gap: var(--espaco-24); padding: var(--espaco-24) 0 var(--espaco-32) var(--espaco-16); background: var(--laranja); }
+  .texto { order: 2; padding-right: var(--espaco-16); }
+}

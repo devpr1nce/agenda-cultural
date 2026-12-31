@@ -18,7 +18,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import br.com.agendacultural.usuario.UsuarioLogado;
@@ -27,6 +26,7 @@ import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -49,7 +49,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class ApiPublicaIntegrationTest {
 
     private static final String API = "/api/v1";
-    private static final Pattern LINK_DO_CARD = Pattern.compile("href=\"/eventos/([^\"?]+)\" class=\"card-link\"");
 
     @Container
     @ServiceConnection
@@ -60,20 +59,30 @@ class ApiPublicaIntegrationTest {
     @Autowired UsuarioRepository usuarios;
     @Autowired EntityManager entidades;
 
+    /** A condição em SQL é escrita à parte, para conferir o resultado da consulta da aplicação. */
     @ParameterizedTest
-    @ValueSource(strings = {"", "pagina=1", "periodo=HOJE", "periodo=AMANHA", "periodo=FIM_DE_SEMANA", "gratuito=true",
-            "precoMax=30", "q=forro", "q=meia-lua", "categoriaId=1", "categoriaId=1&gratuito=true", "q=nadadisso"})
-    void devolveOsMesmosEventosDaPagina(String filtros) throws Exception {
-        String pagina = corpo("/eventos?" + filtros);
-        List<String> naPagina = LINK_DO_CARD.matcher(pagina).results().map(r -> r.group(1)).toList();
-        String json = corpo(API + "/eventos?" + filtros);
-
-        assertThat(JsonPath.<List<String>>read(json, "$.itens[*].slug")).isEqualTo(naPagina);
-        int total = JsonPath.read(json, "$.totalItens");
-        assertThat(pagina).contains(total == 1 ? ">1 evento<" : ">" + total + " eventos<");
-        if (filtros.isEmpty()) {
-            assertThat(naPagina).hasSize(12);
-        }
+    @CsvSource(delimiter = '|', textBlock = """
+            periodo=PROXIMOS               | true
+            periodo=HOJE                   | dia <= hoje AND termina > hoje
+            periodo=AMANHA                 | dia <= hoje + 1 AND termina > hoje + 1
+            gratuito=true                  | e.gratuito
+            precoMax=30                    | e.gratuito OR e.preco_minimo <= 30
+            q=FORRO                        | e.titulo LIKE '%Forró%' OR l.nome LIKE '%Forró%'
+            q=meia-lua                     | l.nome LIKE '%Meia-Lua%' OR e.titulo LIKE '%Meia-Lua%'
+            categoriaId=1                  | e.categoria_id = 1
+            categoriaId=1&gratuito=true    | e.categoria_id = 1 AND e.gratuito
+            q=nadadisso                    | false""")
+    void cadaFiltroDevolveOsEventosCertos(String filtros, String condicao) throws Exception {
+        int esperado = jdbc.queryForObject("""
+                SELECT count(*) FROM (SELECT ev.*, (ev.inicio AT TIME ZONE 'America/Sao_Paulo')::date AS dia,
+                                             ev.fim AT TIME ZONE 'America/Sao_Paulo' AS termina,
+                                             (now() AT TIME ZONE 'America/Sao_Paulo')::date AS hoje FROM evento ev) e
+                JOIN local l ON l.id = e.local_id
+                WHERE l.ativo AND e.status IN ('PUBLICADO', 'CANCELADO') AND e.fim > now() AND (%s)"""
+                .formatted(condicao), Integer.class);
+        mvc.perform(get(API + "/eventos?" + filtros)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItens").value(esperado))
+                .andExpect(jsonPath("$.itens", hasSize(Math.min(esperado, 12))));
     }
 
     @Test
@@ -165,7 +174,7 @@ class ApiPublicaIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"categoriaId=abc", "periodo=ONTEM", "precoMax=1.999"})
+    @ValueSource(strings = {"categoriaId=abc", "periodo=ONTEM", "precoMax=1.999", "precoMax=1e-999999999"})
     void filtroInvalidoDiz400ComOCampo(String filtro) throws Exception {
         mvc.perform(get(API + "/eventos?" + filtro)).andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"))

@@ -100,7 +100,7 @@ class BairrosIntegrationTest {
     void telasNaoMisturamBairrosDeOutraCidade() throws Exception {
         service.sincronizar(IPOJUCA, List.of(ipojuca(3, "Porto de Galinhas")));
 
-        for (String tela : List.of("/eventos", "/locais")) {
+        for (String tela : List.of("/api/v1/bairros", "/locais")) {
             mvc.perform(get(tela))
                     .andExpect(content().string(Matchers.containsString("Jacintinho")))
                     .andExpect(content().string(Matchers.not(Matchers.containsString("Porto de Galinhas"))));

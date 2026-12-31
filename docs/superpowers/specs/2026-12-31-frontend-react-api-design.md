@@ -1,6 +1,6 @@
 # Front-end em React e API REST
 
-**Situação:** aprovado em 31/12/2026. Etapas 0 e 1 prontas. Etapa 2 em andamento.
+**Situação:** aprovado em 31/12/2026. Etapas 0 e 1 prontas. Etapa 2 em andamento: base e página inicial prontas, faltam evento e locais.
 
 **Objetivo:** ter telas interativas, com um carrossel de eventos no estilo dos serviços de streaming, alimentadas por uma API REST. Quem visita deve descobrir eventos sem precisar saber o que procurar.
 

@@ -2,13 +2,15 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, expect, test, vi } from 'vitest';
-import type { EventoResumo } from '../api/tipos';
+import type { EventoResumo, UsuarioDaSessao } from '../api/tipos';
 import { evento, ZONA } from '../teste/evento';
 import { Botao } from './Botao';
-import { Cabecalho, type UsuarioDaSessao } from './Cabecalho';
+import { Cabecalho } from './Cabecalho';
 import { Campo } from './Campo';
 import { CardEvento } from './CardEvento';
+import { Carrossel } from './Carrossel';
 import { Confirmacao } from './Confirmacao';
+import { Fileira } from './Fileira';
 import { ToastProvider, useToast } from './Toast';
 
 afterEach(() => vi.useRealTimers());
@@ -65,15 +67,16 @@ test('confirmação só age no botão da ação', async () => {
     aoConfirmar={confirmar} aoFechar={fechar} />);
   expect(screen.getByRole('dialog', { name: 'Cancelar evento?' })).toBeInTheDocument();
 
-  await userEvent.click(screen.getByRole('button', { name: 'Voltar' }));
-  await userEvent.click(screen.getByRole('dialog')); // fora do conteúdo
-  expect(fechar).toHaveBeenCalledTimes(2);
   await userEvent.click(screen.getByText('Não dá para desfazer.')); // dentro: não fecha
-  expect(fechar).toHaveBeenCalledTimes(2);
+  expect(fechar).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', { name: 'Voltar' }));
+  expect(fechar).toHaveBeenCalledTimes(1);
   expect(confirmar).not.toHaveBeenCalled();
-
   await userEvent.click(screen.getByRole('button', { name: 'Cancelar evento' }));
   expect(confirmar).toHaveBeenCalledOnce();
+
+  await userEvent.click(screen.getByRole('dialog')); // fora do conteúdo
+  expect(fechar).toHaveBeenCalledTimes(2);
 });
 
 test('toast aparece em uma região anunciada, some sozinho e recomeça o prazo a cada aviso', () => {
@@ -95,22 +98,31 @@ test('toast aparece em uma região anunciada, some sozinho e recomeça o prazo a
   expect(regiao).toBeEmptyDOMElement();
 });
 
-const links = (usuario: UsuarioDaSessao | null) => {
-  render(<MemoryRouter initialEntries={['/locais']}><Cabecalho usuario={usuario} /></MemoryRouter>);
+const links = (usuario: UsuarioDaSessao | null | undefined, sair = vi.fn()) => {
+  render(<MemoryRouter initialEntries={['/locais']}><Cabecalho usuario={usuario} aoSair={sair} /></MemoryRouter>);
   return screen.getByRole('navigation').textContent;
 };
 
 test('menu mostra só o que serve a cada papel', () => {
   expect(links(null)).toBe('EventosLocaisEntrarCriar conta');
 });
+test('menu não oferece entrar enquanto não sabe quem é', () => {
+  expect(links(undefined)).toBe('EventosLocais');
+});
+test('botão sair', async () => {
+  const sair = vi.fn();
+  links({ nome: 'Ana', papel: 'USUARIO' }, sair);
+  await userEvent.click(screen.getByRole('button', { name: 'Sair' }));
+  expect(sair).toHaveBeenCalledOnce();
+});
 test('menu do usuário comum', () => {
-  expect(links({ nome: 'Ana', papel: 'USUARIO' })).toBe('EventosLocaisQuero divulgar eventosAna');
+  expect(links({ nome: 'Ana', papel: 'USUARIO' })).toBe('EventosLocaisQuero divulgar eventosAnaSair');
 });
 test('menu do organizador', () => {
-  expect(links({ nome: 'Ana', papel: 'ORGANIZADOR' })).toBe('EventosLocaisMeus eventosMeus locaisAna');
+  expect(links({ nome: 'Ana', papel: 'ORGANIZADOR' })).toBe('EventosLocaisMeus eventosMeus locaisAnaSair');
 });
 test('menu do admin', () => {
-  expect(links({ nome: 'Ana', papel: 'ADMIN' })).toBe('EventosLocaisMeus eventosMeus locaisAdministraçãoAna');
+  expect(links({ nome: 'Ana', papel: 'ADMIN' })).toBe('EventosLocaisMeus eventosMeus locaisAdministraçãoAnaSair');
 });
 
 test('menu marca a página atual, e o do celular fecha ao navegar', async () => {
@@ -121,4 +133,42 @@ test('menu marca a página atual, e o do celular fecha ao navegar', async () => 
   expect(abrir).toHaveAttribute('aria-expanded', 'true');
   await userEvent.click(screen.getByRole('link', { name: 'Eventos' }));
   expect(abrir).toHaveAttribute('aria-expanded', 'false');
+});
+
+const destaques = ['Um', 'Dois', 'Três'].map((titulo) => evento({ titulo, slug: titulo }));
+const carrossel = (eventos = destaques) => render(<MemoryRouter><Carrossel eventos={eventos} zona={ZONA} /></MemoryRouter>);
+const atual = () => screen.getByRole('button', { current: true });
+
+test('carrossel passa ao próximo quando a barrinha enche e volta ao primeiro no fim', () => {
+  carrossel();
+  for (const esperado of ['Um', 'Dois', 'Três', 'Um']) {
+    expect(atual()).toHaveAccessibleName(`Ir para ${esperado}`);
+    // O jsdom não conhece animações de CSS, e por isso o React escuta o nome antigo do evento.
+    fireEvent(atual().firstElementChild!, new Event('webkitAnimationEnd', { bubbles: true }));
+  }
+});
+
+test('carrossel obedece às setas, às barrinhas e à pausa', async () => {
+  carrossel();
+  await userEvent.click(screen.getByRole('button', { name: 'Destaque anterior' }));
+  expect(atual()).toHaveAccessibleName('Ir para Três');
+  await userEvent.click(screen.getByRole('button', { name: 'Ir para Dois' }));
+  expect(atual()).toHaveAccessibleName('Ir para Dois');
+  await userEvent.click(screen.getByRole('button', { name: 'Pausar destaques' }));
+  expect(screen.getByRole('button', { name: 'Continuar destaques' })).toBeInTheDocument();
+});
+
+test('um destaque só não tem controles', () => {
+  carrossel(destaques.slice(0, 1));
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
+test('fileira só mostra as setas quando há mais eventos do que cabem', () => {
+  const largura = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(0);
+  const dados = { titulo: 'Hoje', filtro: { periodo: null, gratuito: null, categoriaId: null }, eventos: [evento()] };
+  render(<MemoryRouter><Fileira fileira={dados} verTodos="/eventos" zona={ZONA} /></MemoryRouter>);
+  expect(screen.queryByRole('button')).toBeNull();
+  largura.mockReturnValue(900);
+  fireEvent(window, new Event('resize'));
+  expect(screen.getByRole('button', { name: 'Hoje: avançar' })).toBeInTheDocument();
 });

@@ -78,7 +78,7 @@ class EncerramentoIntegrationTest {
         inserir("show-de-ontem", "PUBLICADO", -1);
         esperarStatus("show-de-ontem", "ENCERRADO");
 
-        mvc.perform(get("/eventos"))
+        mvc.perform(get("/api/v1/eventos"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.not(Matchers.containsString("show-de-ontem"))));
         mvc.perform(get("/eventos/show-de-ontem"))

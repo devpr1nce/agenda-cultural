@@ -1,0 +1,2 @@
+.botao { flex: none; display: grid; place-items: center; width: var(--toque); height: var(--toque); padding: 0; border: 2px solid var(--tinta); border-radius: var(--canto-capsula); background: var(--papel); cursor: pointer; }
+.botao:hover { background: var(--tinta); color: var(--papel); }

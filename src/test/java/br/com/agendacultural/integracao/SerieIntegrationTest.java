@@ -100,7 +100,7 @@ class SerieIntegrationTest {
     void criaRascunhoEPublicaTodasAsDatas() throws Exception {
         long serie = criarSerie("SEMANAL", "2027-12-31");
         assertThat(contar("status = 'RASCUNHO'")).isEqualTo(8);
-        mvc.perform(get("/eventos")).andExpect(content().string(not(containsString("forro-2026-12-24"))));
+        mvc.perform(get("/api/v1/eventos")).andExpect(content().string(not(containsString("forro-2026-12-24"))));
 
         // Publicar uma data solta deixaria a série pela metade.
         executar("/organizador/eventos/" + idDaData("2026-12-24") + "/publicar");
@@ -112,7 +112,7 @@ class SerieIntegrationTest {
         assertThat(contar("data_prevista = '2026-12-24' AND inicio = '2026-12-24T23:00:00Z'"
                 + " AND fim = '2026-12-25T02:00:00Z'")).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT hora_inicio::text FROM serie_evento", String.class)).isEqualTo("20:00:00");
-        mvc.perform(get("/eventos")).andExpect(content().string(containsString("forro-2026-12-24")));
+        mvc.perform(get("/api/v1/eventos")).andExpect(content().string(containsString("forro-2026-12-24")));
         mvc.perform(get("/eventos/forro-2026-12-24"))
                 .andExpect(content().string(containsString("Semanal, quinta-feira às 20:00, até 31/12/2027")));
         mvc.perform(get("/organizador/eventos").with(user(dono))).andExpect(status().isOk())

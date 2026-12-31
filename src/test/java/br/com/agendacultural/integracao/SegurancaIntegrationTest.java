@@ -109,20 +109,23 @@ class SegurancaIntegrationTest {
 
     @Test
     void paginaAbsurdaNaoQuebraAAgenda() {
-        assertThat(abrir("/eventos?pagina=2147483647").getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(http.getForEntity("/api/v1/eventos?pagina=2147483647", String.class).getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "/eventos?periodo=INVALIDO",
-            "/eventos?precoMax=1e-999999999",
-            "/eventos?q=a%00b" // o PostgreSQL não aceita o caractere nulo em textos
-    })
-    void entradaInvalidaRecebePagina400(String caminho) {
-        ResponseEntity<String> resposta = abrir(caminho);
+    @Test
+    void parametroInvalidoRecebePagina400() {
+        ResponseEntity<String> resposta = abrir("/locais?bairroId=abc");
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(resposta.getBody()).contains("Não entendemos este pedido");
+    }
+
+    /** O PostgreSQL não aceita o caractere nulo em textos: sem a recusa, a busca daria erro 500. */
+    @Test
+    void caractereNuloNaBuscaRecebe400() {
+        ResponseEntity<String> resposta = http.getForEntity(URI.create("/api/v1/eventos?q=a%00b"), String.class);
+
+        assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     /** Atrás do proxy, a aplicação recebe HTTP puro e só sabe do HTTPS pelo cabeçalho X-Forwarded-Proto. */

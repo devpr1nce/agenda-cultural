@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api } from '../api/cliente';
+import { consultas } from '../api/consultas';
 import type { EventoResumo } from '../api/tipos';
 import { Aviso } from '../componentes/Aviso';
 import { Botao, BotaoLink } from '../componentes/Botao';
@@ -101,8 +101,8 @@ export default function Referencia() {
 
 /** Usa eventos de verdade: serve também para ver se a API está respondendo. */
 function Cards() {
-  const site = useQuery({ queryKey: ['site'], queryFn: ({ signal }) => api.site(signal) });
-  const vitrine = useQuery({ queryKey: ['vitrine'], queryFn: ({ signal }) => api.vitrine(signal) });
+  const site = useQuery(consultas.site);
+  const vitrine = useQuery(consultas.vitrine);
   const erro = site.error ?? vitrine.error;
   if (erro) return <Aviso tom="erro">{erro.message}</Aviso>;
   const evento = vitrine.data?.destaques[0];

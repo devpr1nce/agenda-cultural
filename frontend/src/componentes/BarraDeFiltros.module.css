@@ -1,0 +1,8 @@
+.barra { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-16); }
+.barra input, .barra select { width: 100%; min-width: 0; min-height: var(--toque); padding: 0 var(--espaco-12); border: 2px solid var(--tinta); border-radius: var(--canto-10); background: var(--papel); }
+.barra .busca { min-height: 3.5rem; padding: 0 var(--espaco-16); font-size: var(--letra-18); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--espaco-8); }
+.chips button { min-height: var(--toque); padding: 0 var(--espaco-16); border: 2px solid var(--tinta); border-radius: var(--canto-capsula); background: none; font-weight: 600; cursor: pointer; }
+.chips button:hover { background: var(--laranja-claro); }
+.chips button[aria-pressed='true'] { background: var(--tinta); color: var(--papel); }
+.refinar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espaco-8); }
