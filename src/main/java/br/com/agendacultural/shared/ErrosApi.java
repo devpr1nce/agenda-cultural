@@ -10,7 +10,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AccountStatusException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -41,6 +44,19 @@ public class ErrosApi extends ResponseEntityExceptionHandler {
         return problema(HttpStatus.CONFLICT, "Operação não permitida", e.getMessage());
     }
 
+    /** A mesma resposta para e-mail que não existe, senha errada e conta desativada, para não revelar quem tem conta. */
+    @ExceptionHandler({BadCredentialsException.class, AccountStatusException.class})
+    ProblemDetail loginRecusado() {
+        return problema(HttpStatus.UNAUTHORIZED, "Login recusado", "E-mail ou senha inválidos");
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ProblemDetail> tentativasDemais(TentativasDemaisException e) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(e.getEspera().toSeconds()))
+                .body(problema(HttpStatus.TOO_MANY_REQUESTS, "Muitas tentativas", e.getMessage()));
+    }
+
     @ExceptionHandler
     ProblemDetail semPermissao(AccessDeniedException e) {
         return problema(HttpStatus.FORBIDDEN, "Sem permissão", "Você não tem permissão para fazer isso");
@@ -63,6 +79,14 @@ public class ErrosApi extends ResponseEntityExceptionHandler {
                                                                   HttpStatusCode status, WebRequest request) {
         return handleExceptionInternal(e, camposInvalidos(e.getFieldErrors().stream()
                 .map(f -> new CampoInvalido(f.getField(), mensagem(f))).toList()), headers, status, request);
+    }
+
+    /** Corpo que não é JSON ou que tem um texto recusado (veja TextoDoJson). */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException e, HttpHeaders headers,
+                                                                  HttpStatusCode status, WebRequest request) {
+        return handleExceptionInternal(e, problema(HttpStatus.BAD_REQUEST, "Dados inválidos",
+                "Não foi possível ler os dados enviados"), headers, status, request);
     }
 
     /** Parâmetro solto da URL, como ?bairroId=abc. */

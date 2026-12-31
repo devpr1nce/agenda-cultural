@@ -7,12 +7,12 @@ import jakarta.validation.constraints.Size;
 public class RegistroForm {
 
     @NotBlank(message = "Informe seu nome")
-    @Size(max = 120)
+    @Size(max = 120, message = "Use até 120 caracteres")
     private String nome;
 
     @NotBlank(message = "Informe seu e-mail")
     @Email(message = "E-mail inválido")
-    @Size(max = 160)
+    @Size(max = 160, message = "Use até 160 caracteres")
     private String email;
 
     @NotBlank(message = "Informe uma senha")

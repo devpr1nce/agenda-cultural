@@ -1,0 +1,3 @@
+.pagina > * { max-width: 28rem; }
+.pagina > p { margin-top: var(--espaco-16); }
+.pagina > [role] { margin-top: var(--espaco-16); }

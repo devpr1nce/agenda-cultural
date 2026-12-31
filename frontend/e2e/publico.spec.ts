@@ -76,20 +76,58 @@ test('locais filtram por bairro', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Bar Meia-Lua' })).toHaveCount(0);
 });
 
-test('entrar e sair', async ({ page, isMobile }) => {
-  const menu = async () => { if (isMobile) await page.getByRole('button', { name: 'Menu' }).click(); };
-  await page.goto('/locais');
-  await menu();
-  await page.getByRole('link', { name: 'Entrar' }).click();
-  await page.locator('[name=email]').fill('organizador@agenda.local');
-  await page.locator('[name=password]').fill('senha123');
-  await page.getByRole('main').getByRole('button').click();
-  await expect(page).toHaveURL(/\/eventos$/);
-  await menu();
-  await expect(page.getByRole('link', { name: 'Meus eventos' })).toBeVisible();
+/** No celular, os links ficam dentro do menu. */
+const abrirMenu = async (page: Page, isMobile: boolean) => {
+  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+};
+
+test('página protegida pede o login, abre depois dele, e sair volta à agenda', async ({ page, isMobile }) => {
+  await page.goto('/organizador/eventos');
+  await expect(page.getByText('Entre na sua conta para continuar.')).toBeVisible();
+  await semRolagemLateral(page);
+  await page.getByLabel('E-mail').fill('organizador@agenda.local');
+  await page.getByLabel('Senha').fill('senha123');
+  await page.getByRole('main').getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Meus eventos');
+  await expect(page).toHaveURL(/\/organizador\/eventos$/);
+
+  await page.goto('/eventos');
+  await abrirMenu(page, isMobile);
   await page.getByRole('button', { name: 'Sair' }).click();
   await expect(page.getByText('Você saiu da sua conta')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible();
+});
+
+test('criar conta, pedir para divulgar eventos e sair', async ({ page, isMobile }) => {
+  await page.goto('/eventos');
+  await abrirMenu(page, isMobile);
+  await page.getByRole('link', { name: 'Criar conta' }).click();
+  await page.getByLabel('Nome').fill('Teste do Navegador');
+  await page.getByLabel('E-mail').fill(`teste-${Date.now()}-${isMobile ? 'c' : 'p'}@agenda.local`);
+  await page.getByLabel('Senha').fill('senha-de-teste');
+  await semRolagemLateral(page);
+  await page.getByRole('main').getByRole('button', { name: 'Criar conta' }).click();
+  await expect(page).toHaveURL(/\/eventos$/);
+
+  await abrirMenu(page, isMobile);
+  await page.getByRole('link', { name: 'Quero divulgar eventos' }).click();
+  await page.getByLabel('Estabelecimento ou projeto').fill('Bar do Teste');
+  await page.getByLabel(/Instagram/).fill('@bardoteste');
+  await semRolagemLateral(page);
+  await page.getByRole('button', { name: 'Enviar pedido' }).click();
+  await expect(page.getByText('O pedido de Bar do Teste está em análise.')).toBeVisible();
+
+  await abrirMenu(page, isMobile);
+  await page.getByRole('button', { name: 'Sair' }).click();
+  await expect(page).toHaveURL(/\/eventos$/);
+});
+
+base('senha errada avisa sem sair da página', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('E-mail').fill('ninguem@agenda.local');
+  await page.getByLabel('Senha').fill('errada');
+  await page.getByRole('main').getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('alert')).toHaveText('E-mail ou senha inválidos');
 });
 
 base('evento que não existe responde 404 com uma página amigável', async ({ page }) => {

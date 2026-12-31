@@ -99,11 +99,17 @@ As leituras públicas ficam em `/api/v1` e não exigem login:
 - **Erros** no formato Problem Details (RFC 9457). O 400 traz `campos`, com o nome e o motivo de cada campo recusado.
 - **Destaques:** os próximos eventos publicados com imagem, no máximo 6, com até 2 por categoria e uma data por série. Fileiras com menos de 3 eventos não aparecem.
 
-O restante da API, com login, está na [proposta do front-end](superpowers/specs/2026-12-31-frontend-react-api-design.md).
+Rotas da conta. Toda escrita exige o token de `GET /csrf`, no cabeçalho que ele informa:
+
+- `POST /sessao` e `DELETE /sessao`: entra e sai. `GET /sessao` diz quem está logado.
+- `POST /contas`: cria conta.
+- `GET` e `POST /conta/solicitacao`: vê e envia o pedido de organizador. Exige login.
+
+O restante da API está na [proposta do front-end](superpowers/specs/2026-12-31-frontend-react-api-design.md).
 
 ## Front-end
 
-As novas telas ficam em `frontend/`, em React com TypeScript. As páginas públicas (`/eventos`, `/locais` e as de cada evento e local) já são novas. Login, cadastro, área do organizador e administração ainda são do Thymeleaf. Com `docker compose up --build`, o front-end é compilado e servido pela própria aplicação, sem passo extra.
+As novas telas ficam em `frontend/`, em React com TypeScript. As páginas públicas, o login, o cadastro e o pedido de organizador já são novos. A área do organizador e a administração ainda são do Thymeleaf. Com `docker compose up --build`, o front-end é compilado e servido pela própria aplicação, sem passo extra.
 
 Para mudar as telas, use o Vite, que atualiza o navegador a cada arquivo salvo.
 
@@ -121,7 +127,7 @@ Em <http://localhost:5173/referencia> fica a página com todos os componentes, c
 
 - **Estilo:** use os valores de `src/estilos/tokens.css`, e não números ou cores soltas. Cada componente tem o seu `.module.css`.
 - **Testes e verificação:** `npm test`, `npm run lint` e `npm run build`.
-- **Testes no navegador:** `npm run e2e`, com a aplicação no ar pelo `docker compose up --build` e o Chrome instalado. Eles entram com a conta de demonstração e não alteram dados.
+- **Testes no navegador:** `npm run e2e`, com a aplicação no ar pelo `docker compose up --build` e o Chrome instalado. A cada execução, eles criam duas contas `teste-…@agenda.local` com um pedido de organizador. Use só em ambiente de desenvolvimento.
 - **Quando a API mudar,** atualize o contrato e os tipos. Sem isso, o CI falha:
 
 ```bash
@@ -186,7 +192,7 @@ Sem o perfil `dev`, valem as regras de produção:
 
 - `DB_URL`, `DB_USER` e `DB_PASSWORD` são obrigatórias. A aplicação não sobe se faltar alguma ou se a senha for a de exemplo. Os padrões da tabela acima só valem no perfil `dev` e no compose de desenvolvimento.
 - O cookie de sessão só trafega por HTTPS. Sem HTTPS, o login não funciona.
-- A política de conteúdo (CSP) bloqueia scripts e estilos escritos dentro do HTML. Coloque-os em `static/js` e `static/css`.
+- A política de conteúdo (CSP) bloqueia scripts e estilos escritos dentro do HTML. Nas telas antigas, coloque os estilos em `static/css`.
 - Em telas de até 1100 px, cada linha de `.tabela` vira um cartão. Todo `<td>` precisa de `data-rotulo` com o nome da coluna.
 
 Proteção de contas:
@@ -256,7 +262,7 @@ O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor
 ./mvnw verify
 ```
 
-São 203 testes: 98 unitários e 105 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 209 testes: 98 unitários e 111 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 

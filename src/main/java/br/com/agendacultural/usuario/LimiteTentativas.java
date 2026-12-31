@@ -13,9 +13,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import org.springframework.context.event.EventListener;
-import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
-import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.stereotype.Component;
 
 /**
@@ -75,13 +72,6 @@ public class LimiteTentativas {
 
     public boolean permiteCadastro(String ip) {
         return contar(cadastrosPorEndereco, rede(ip), CADASTROS_POR_ENDERECO);
-    }
-
-    @EventListener
-    void aoEntrar(AuthenticationSuccessEvent evento) {
-        if (evento.getAuthentication().getDetails() instanceof WebAuthenticationDetails detalhes) {
-            loginCerto(evento.getAuthentication().getName(), detalhes.getRemoteAddress());
-        }
     }
 
     private static boolean contar(Cache<String, AtomicInteger> cache, String chave, int limite) {

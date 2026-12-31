@@ -188,8 +188,8 @@ class ApiPublicaIntegrationTest {
         mvc.perform(get(API + "/organizador/eventos")).andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
                 .andExpect(jsonPath("$.status").value(401));
-        mvc.perform(get("/organizador/eventos")).andExpect(redirectedUrlPattern("**/login"));
-        mvc.perform(get("/organizador/eventos").accept("text/html")).andExpect(redirectedUrlPattern("**/login"));
+        mvc.perform(get("/organizador/eventos")).andExpect(redirectedUrlPattern("**/login?continuar=%2Forganizador%2F*"));
+        mvc.perform(get("/organizador/eventos").accept("text/html")).andExpect(redirectedUrlPattern("**/login?continuar=%2Forganizador%2F*"));
     }
 
     @Test

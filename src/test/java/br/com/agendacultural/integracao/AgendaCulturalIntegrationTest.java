@@ -57,7 +57,7 @@ class AgendaCulturalIntegrationTest {
     void areaDoOrganizadorExigeLogin() throws Exception {
         mvc.perform(get("/organizador/eventos"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/login"));
+                .andExpect(redirectedUrlPattern("**/login?continuar=%2Forganizador%2F*"));
     }
 
     @Test

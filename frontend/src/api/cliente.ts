@@ -1,5 +1,6 @@
 import type { BairroResposta, CategoriaResposta, CsrfResposta, EventoDetalhe, LocalDetalhe, LocalResumo,
-  PaginaRespostaEventoResumo, SessaoResposta, SiteResposta, Vitrine } from './tipos';
+  LoginPedido, PaginaRespostaEventoResumo, RegistroForm, SessaoResposta, SiteResposta, SolicitacaoForm,
+  SolicitacaoResposta, Vitrine } from './tipos';
 
 export interface CampoInvalido {
   campo: string;
@@ -28,9 +29,13 @@ async function ler<T>(rota: string, sinal?: AbortSignal): Promise<T> {
 }
 
 /** Toda escrita leva o token CSRF. Ele muda ao entrar e ao sair, então é pedido na hora. */
-async function escrever(metodo: 'POST' | 'PUT' | 'DELETE', rota: string): Promise<void> {
+async function escrever(metodo: 'POST' | 'PUT' | 'DELETE', rota: string, corpo?: object): Promise<Response> {
   const csrf = await ler<CsrfResposta>('/csrf');
-  await pedir(rota, { method: metodo, headers: { [csrf.cabecalho]: csrf.token } });
+  return pedir(rota, {
+    method: metodo,
+    headers: { [csrf.cabecalho]: csrf.token, ...(corpo && { 'Content-Type': 'application/json' }) },
+    body: corpo && JSON.stringify(corpo),
+  });
 }
 
 async function pedir(rota: string, opcoes: RequestInit): Promise<Response> {
@@ -56,6 +61,10 @@ export const api = {
   local: (slug: string, sinal?: AbortSignal) => ler<LocalDetalhe>(`/locais/${encodeURIComponent(slug)}`, sinal),
   bairros: (sinal?: AbortSignal) => ler<BairroResposta[]>('/bairros', sinal),
   sessao: async (sinal?: AbortSignal) => (await ler<SessaoResposta>('/sessao', sinal)).usuario,
+  entrar: async (pedido: LoginPedido) => ((await (await escrever('POST', '/sessao', pedido)).json()) as SessaoResposta).usuario,
+  criarConta: (dados: RegistroForm) => escrever('POST', '/contas', dados),
+  solicitacao: (sinal?: AbortSignal) => ler<SolicitacaoResposta>('/conta/solicitacao', sinal),
+  solicitar: (dados: SolicitacaoForm) => escrever('POST', '/conta/solicitacao', dados),
   sair: () => escrever('DELETE', '/sessao'),
   categorias: (sinal?: AbortSignal) => ler<CategoriaResposta[]>('/categorias', sinal),
 };
