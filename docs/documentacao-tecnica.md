@@ -143,6 +143,28 @@ O Caddy obtém e renova o certificado HTTPS sozinho. Só ele fica exposto na int
 
 A variável só tem efeito enquanto não existir nenhum admin. Cadastre-se antes de divulgar o endereço: o site não confirma e-mails, então outra pessoa poderia criar uma conta com o seu.
 
+### Backup
+
+O serviço `backup` do `docker-compose.prod.yml` salva o banco uma vez por dia na pasta `backups` e guarda os últimos 14 dias. Mude com `BACKUP_PASTA` e `BACKUP_DIAS` no `.env`.
+
+- **Conferir:** `docker compose -f docker-compose.prod.yml ps` mostra o serviço como `unhealthy` se o último backup tiver mais de 26 horas. O motivo aparece em `logs backup`.
+- **Fazer um agora**, por exemplo antes de atualizar o site: `docker compose -f docker-compose.prod.yml exec backup sh /scripts/backup.sh agora`
+
+**Copie os arquivos para outro lugar.** Eles ficam no mesmo servidor do banco: se o disco falhar, os dois se perdem. Os arquivos têm e-mails e hashes de senha, então guarde-os em local privado.
+
+Para restaurar:
+
+```bash
+docker compose -f docker-compose.prod.yml stop app
+docker compose -f docker-compose.prod.yml exec backup ls /backups
+docker compose -f docker-compose.prod.yml exec backup sh /scripts/restaurar.sh NOME-DO-ARQUIVO.dump
+docker compose -f docker-compose.prod.yml start app
+```
+
+O banco atual não é apagado: ele é renomeado, e o comando mostra o novo nome. Tudo o que foi cadastrado depois do backup fica só nele.
+
+O CI testa o backup e a restauração a cada push. Para rodar na sua máquina, com o Docker aberto: `bash scripts/testar-backup.sh`
+
 ### Em outra hospedagem
 
 Defina as três variáveis do banco e use o `Dockerfile`. O proxy da hospedagem precisa enviar `X-Forwarded-Proto` e alcançar a aplicação por um IP de rede interna. Se o HTTPS não usar a porta 443, ele também precisa enviar `X-Forwarded-Port`.
@@ -152,7 +174,7 @@ O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor
 ### Ainda falta antes de abrir ao público
 
 - Trocar o texto do rodapé, que apresenta os locais e eventos como fictícios.
-- Fazer backup do banco (volume `pgdata`).
+- Copiar os backups para fora do servidor.
 
 ## Testes
 
@@ -220,6 +242,7 @@ Toda decisão tem um ganho e um custo.
 | **Sessão comparada com o banco a cada página** | Desativar uma conta ou mudar o papel vale na hora. | Uma consulta a mais, por chave primária, em cada página de quem está logado. |
 | **Primeiro admin por variável de ambiente**, a partir de uma conta já cadastrada | Não existe senha padrão de admin em produção. | Exige reiniciar a aplicação uma vez. |
 | **Ações do admin ficam na tabela `auditoria`** | Dá para saber quem aprovou um pedido ou desativou uma conta. | Ainda não há tela: a consulta é feita no banco. |
+| **Restaurar em um banco novo e só depois trocar os nomes** | Um arquivo ruim não estraga o banco atual, e dá para voltar atrás. | Ocupa o dobro do espaço até o banco anterior ser apagado à mão. |
 
 ## Roadmap
 
@@ -234,6 +257,7 @@ Toda decisão tem um ganho e um custo.
 - [x] Primeira revisão de segurança do código
 - [x] Configuração de segurança do ambiente de produção
 - [x] Limite de tentativas de login e fim da sessão de contas desativadas
+- [x] Backup automático do banco
 - [ ] Deploy público
 - [ ] Favoritos e seguir locais
 - [x] Solicitação de perfil organizador e gestão de contas pelo admin

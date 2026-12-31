@@ -6,3 +6,5 @@ target/
 .DS_Store
 .env
 *.log
+# Backups têm dados pessoais e nunca vão para o Git
+backups/
