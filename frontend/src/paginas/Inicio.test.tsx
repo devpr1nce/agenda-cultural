@@ -1,42 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
 import { expect, test, vi } from 'vitest';
-import { rotas } from '../App';
-import { evento, ZONA } from '../teste/evento';
-
-const fileira = { titulo: 'Entrada gratuita', filtro: { periodo: null, gratuito: true, categoriaId: null }, eventos: [evento()] };
-const RESPOSTAS: Record<string, unknown> = {
-  '/site': { onde: 'em Maceió', zona: ZONA },
-  '/vitrine': { destaques: [evento({ slug: 'destaque', titulo: 'Destaque' })], fileiras: [fileira] },
-  '/categorias': [{ id: 1, nome: 'Música ao vivo', slug: 'musica-ao-vivo' }],
-  '/bairros': [],
-  '/sessao': { usuario: null },
-  '/eventos/forro-no-quintal': { ...evento(), descricao: 'Sanfona a noite toda.', local: { ...evento().local, endereco: 'Rua A' } },
-  '/eventos': { itens: [evento({ slug: 'achado', titulo: 'Achado' })], pagina: 0, totalItens: 13, totalPaginas: 2 },
-};
-
-/** A tela inteira, com a API trocada por respostas prontas. Devolve o roteador e as buscas feitas. */
-function abrir(endereco: string, mudancas: Record<string, unknown> = {}) {
-  const buscas: string[] = [];
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
-    const [rota = '', filtros] = String(url).replace('/api/v1', '').split('?');
-    if (rota === '/eventos') buscas.push(filtros ?? '');
-    const corpo = { ...RESPOSTAS, ...mudancas }[rota];
-    if (corpo === 404) return new Response('{"detail":"Não encontrado"}', { status: 404 });
-    return corpo instanceof Error
-      ? new Response(JSON.stringify({ detail: corpo.message }), { status: 400 })
-      : new Response(JSON.stringify(corpo));
-  });
-  const roteador = createMemoryRouter(rotas, { initialEntries: [endereco] });
-  render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <RouterProvider router={roteador} />
-    </QueryClientProvider>,
-  );
-  return { roteador, buscas, onde: () => roteador.state.location.pathname + roteador.state.location.search };
-}
+import { ErroApi } from '../api/cliente';
+import { abrir, RESPOSTAS } from '../teste/abrir';
+import { evento } from '../teste/evento';
 
 test('sem filtro mostra destaques e fileiras, sem buscar a lista', async () => {
   const { buscas } = abrir('/eventos');
@@ -159,7 +126,7 @@ test('nenhum resultado', async () => {
 });
 
 test('erro mostra a mensagem e tenta de novo', async () => {
-  const mudancas: Record<string, unknown> = { '/vitrine': new Error('Servidor em manutenção') };
+  const mudancas: Record<string, unknown> = { '/vitrine': new ErroApi(400, 'Servidor em manutenção') };
   abrir('/eventos', mudancas);
   expect(await screen.findByRole('alert')).toHaveTextContent('Servidor em manutenção');
   vi.mocked(fetch).mockImplementation(async () => new Response(JSON.stringify(RESPOSTAS['/vitrine'])));

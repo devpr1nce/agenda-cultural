@@ -1,6 +1,6 @@
 # Front-end em React e API REST
 
-**Situação:** aprovado em 31/12/2026. Etapas 0 a 2 prontas. A próxima é a 3.
+**Situação:** aprovado em 31/12/2026. Etapas 0 a 2 prontas. Etapa 3 em andamento: login, cadastro e pedido prontos, falta a área do organizador.
 
 **Objetivo:** ter telas interativas, com um carrossel de eventos no estilo dos serviços de streaming, alimentadas por uma API REST. Quem visita deve descobrir eventos sem precisar saber o que procurar.
 
@@ -126,7 +126,7 @@ Tudo em `/api/v1`, com nomes em português, como no resto do projeto.
 O que muda no código atual:
 
 - **Rotas `/api` sem login respondem 401 em JSON.** Hoje toda rota protegida redireciona para `/login`. O filtro que encerra sessões de contas alteradas segue a mesma regra.
-- **O limite de tentativas passa a valer para `POST /sessao` e `POST /contas`.** Hoje ele olha só `/login` e `/registro`. As duas portas somam no mesmo contador enquanto existirem, para uma não servir de atalho para a outra. **Pronto quando** um teste alterna tentativas entre a tela antiga e a API e a sexta recebe 429.
+- **O limite de tentativas passa a valer para `POST /sessao` e `POST /contas`.** A ideia era as duas portas somarem no mesmo contador, mas o formulário antigo saiu junto com a chegada da API, e sobrou só uma. Testes garantem que a sexta tentativa recebe 429 e que o `POST /login` antigo não existe mais.
 - **A sessão troca de identificador ao entrar**, como o login atual já faz.
 - **O token CSRF só é pedido antes da primeira escrita**, para não criar sessão a cada visitante, e de novo depois do login.
 - **A política de conteúdo (CSP) não é afrouxada.** O Vite fica configurado para não embutir imagens no código, porque a política as bloquearia.

@@ -1,12 +1,16 @@
 import { QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { createBrowserRouter, Navigate, Outlet, ScrollRestoration, useLocation, type RouteObject } from 'react-router';
+import { createBrowserRouter, Navigate, Outlet, redirectDocument, ScrollRestoration, useLocation, useNavigate,
+  type LoaderFunctionArgs, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { api, ErroApi } from './api/cliente';
-import { consultas, criarConsultas } from './api/consultas';
+import { consultas, criarConsultas, trocarUsuario } from './api/consultas';
 import { Cabecalho } from './componentes/Cabecalho';
 import { Rodape } from './componentes/Rodape';
 import { ToastProvider, useToast } from './componentes/Toast';
+import { CriarConta } from './paginas/CriarConta';
+import { Divulgar } from './paginas/Divulgar';
+import { Entrar } from './paginas/Entrar';
 import { Eventos } from './paginas/Eventos';
 import { Locais } from './paginas/Locais';
 import { NaoEncontrada } from './paginas/NaoEncontrada';
@@ -33,11 +37,15 @@ function Moldura() {
   const cache = useQueryClient();
   const avisar = useToast();
   const conteudo = useFocoAoTrocarDePagina();
+  const { pathname } = useLocation();
+  const navegar = useNavigate();
 
   async function sair() {
     try {
       await api.sair();
-      cache.setQueryData(consultas.sessao.queryKey, null);
+      // Sai antes da página da conta: como visitante, ela mandaria para o login.
+      if (pathname.startsWith('/conta/')) await navegar('/eventos', { flushSync: true });
+      trocarUsuario(cache, null);
       avisar('Você saiu da sua conta');
     } catch (erro) {
       avisar(erro instanceof ErroApi ? erro.message : 'Não foi possível sair. Tente de novo');
@@ -60,6 +68,9 @@ const soEmDesenvolvimento: RouteObject[] = import.meta.env.DEV
   ? [{ path: '/referencia', lazy: async () => ({ Component: (await import('./paginas/Referencia')).default }) }]
   : [];
 
+/** Páginas que ainda vêm do servidor: qualquer caminho do React até elas recarrega o navegador. */
+const abrirNoServidor = ({ request }: LoaderFunctionArgs) => redirectDocument(request.url);
+
 export const rotas: RouteObject[] = [
   // Sem HydrateFallback, o React Router avisa no console enquanto uma página carregada à parte não chega.
   { Component: Moldura, HydrateFallback: () => null, children: [
@@ -67,6 +78,11 @@ export const rotas: RouteObject[] = [
     { path: '/eventos/:slug?', Component: Eventos },
     { path: '/locais', Component: Locais },
     { path: '/locais/:slug', Component: PaginaLocal },
+    { path: '/login', Component: Entrar },
+    { path: '/registro', Component: CriarConta },
+    { path: '/conta/organizador', Component: Divulgar },
+    { path: '/organizador/*', loader: abrirNoServidor },
+    { path: '/admin/*', loader: abrirNoServidor },
     ...soEmDesenvolvimento,
     { path: '*', Component: NaoEncontrada },
   ] },

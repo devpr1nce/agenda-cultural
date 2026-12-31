@@ -1,5 +1,6 @@
-import { QueryClient, queryOptions } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, queryOptions } from '@tanstack/react-query';
 import { api, ErroApi } from './cliente';
+import type { UsuarioDaSessao } from './tipos';
 
 /**
  * Repetir só ajuda em falha passageira. Um 404 ou um dado inválido dariam o mesmo resultado.
@@ -11,8 +12,27 @@ export function valeRepetir(tentativas: number, erro: Error): boolean {
   return passageiro && tentativas < 2;
 }
 
-export const criarConsultas = () =>
-  new QueryClient({ defaultOptions: { queries: { retry: valeRepetir, staleTime: 60_000 } } });
+export function criarConsultas(): QueryClient {
+  // A sessão acabou enquanto a página estava aberta: ela passa a ser de visitante, e as telas de conta pedem o login.
+  const onError = (erro: Error) => {
+    if (erro instanceof ErroApi && erro.status === 401) trocarUsuario(cache, null);
+  };
+  const cache = new QueryClient({
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
+    defaultOptions: { queries: { retry: valeRepetir, staleTime: 60_000 } },
+  });
+  return cache;
+}
+
+/** Ao entrar e ao sair, apaga o que era da outra conta, para não aparecer a quem usar o navegador depois. */
+export function trocarUsuario(cache: QueryClient, usuario: UsuarioDaSessao | null) {
+  cache.removeQueries({ queryKey: DA_CONTA });
+  cache.setQueryData(consultas.sessao.queryKey, usuario);
+}
+
+/** Começo da chave de tudo o que depende de quem está logado. */
+const DA_CONTA = ['conta'];
 
 /** Título e fuso só mudam quando a aplicação é publicada de novo. As listas dos filtros, quase nunca. */
 const RARO = { staleTime: Infinity };
@@ -22,6 +42,7 @@ export const consultas = {
   categorias: queryOptions({ queryKey: ['categorias'], queryFn: ({ signal }) => api.categorias(signal), ...RARO }),
   bairros: queryOptions({ queryKey: ['bairros'], queryFn: ({ signal }) => api.bairros(signal), ...RARO }),
   sessao: queryOptions({ queryKey: ['sessao'], queryFn: ({ signal }) => api.sessao(signal) }),
+  solicitacao: queryOptions({ queryKey: [...DA_CONTA, 'solicitacao'], queryFn: ({ signal }) => api.solicitacao(signal) }),
   vitrine: queryOptions({ queryKey: ['vitrine'], queryFn: ({ signal }) => api.vitrine(signal) }),
   eventos: (filtros: string) =>
     queryOptions({ queryKey: ['eventos', filtros], queryFn: ({ signal }) => api.eventos(filtros, signal) }),

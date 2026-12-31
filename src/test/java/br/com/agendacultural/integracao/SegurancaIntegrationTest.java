@@ -1,5 +1,4 @@
 package br.com.agendacultural.integracao;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -21,8 +20,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -34,6 +33,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -74,11 +74,10 @@ class SegurancaIntegrationTest {
     }
 
     @Test
-    void senhaLongaEmBytesVoltaAoFormularioComAviso() throws Exception {
-        mvc.perform(post("/registro").with(csrf())
-                        .param("nome", "Ana").param("email", "ana@teste.com").param("senha", "ã".repeat(40)))
-                .andExpect(status().isOk())
+    void cadastroComSenhaLongaEmBytesOuCaractereNuloERecusado() throws Exception {
+        cadastrar("Ana", "ã".repeat(40)).andExpect(status().isBadRequest())
                 .andExpect(content().string(containsString("Senha longa demais")));
+        cadastrar("Ana\\u0000", "12345678").andExpect(status().isBadRequest());
         assertThat(usuarios.existsByEmailIgnoreCase("ana@teste.com")).isFalse();
     }
 
@@ -131,7 +130,7 @@ class SegurancaIntegrationTest {
     /** Atrás do proxy, a aplicação recebe HTTP puro e só sabe do HTTPS pelo cabeçalho X-Forwarded-Proto. */
     @Test
     void atrasDoProxyHttpsProtegeCookieEPagina() {
-        HttpHeaders resposta = http.exchange(RequestEntity.get(URI.create("http://localhost:" + porta + "/login"))
+        HttpHeaders resposta = http.exchange(RequestEntity.get(URI.create("http://localhost:" + porta + "/api/v1/csrf"))
                 .header("X-Forwarded-Proto", "https").build(), String.class).getHeaders();
 
         assertThat(resposta.getFirst(HttpHeaders.SET_COOKIE)).contains("JSESSIONID", "Secure", "HttpOnly", "SameSite=Lax");
@@ -157,6 +156,11 @@ class SegurancaIntegrationTest {
                         .param("nome", "Novo").param("endereco", "Rua B").param("bairroId", "1")
                         .param("latitude", "-9.665833123456789"))
                 .andExpect(status().is3xxRedirection());
+    }
+
+    private ResultActions cadastrar(String nome, String senha) throws Exception {
+        return mvc.perform(post("/api/v1/contas").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nome\":\"%s\",\"email\":\"ana@teste.com\",\"senha\":\"%s\"}".formatted(nome, senha)));
     }
 
     private void alternarLocal() throws Exception {

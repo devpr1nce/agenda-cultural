@@ -7,6 +7,7 @@ import br.com.agendacultural.shared.RecursoNaoEncontradoException;
 import br.com.agendacultural.shared.RegraNegocioException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UsuarioService {
 
     private static final Logger log = LoggerFactory.getLogger(UsuarioService.class);
+    private static final String EMAIL_EM_USO = "Já existe uma conta com este e-mail";
     private static final int CONTAS_POR_PAGINA = 30;
     private static final int PAGINA_MAXIMA = 10_000;
 
@@ -35,10 +37,15 @@ public class UsuarioService {
     @Transactional
     public Usuario registrar(RegistroForm form) {
         if (usuarios.existsByEmailIgnoreCase(form.getEmail())) {
-            throw new RegraNegocioException("Já existe uma conta com este e-mail");
+            throw new RegraNegocioException(EMAIL_EM_USO);
         }
         String hash = encoder.encode(form.getSenha());
-        return usuarios.save(new Usuario(form.getNome().trim(), form.getEmail().trim(), hash, Papel.USUARIO));
+        try {
+            return usuarios.saveAndFlush(new Usuario(form.getNome().trim(), form.getEmail().trim(), hash, Papel.USUARIO));
+        } catch (DataIntegrityViolationException e) {
+            // Dois envios ao mesmo tempo passam pela conferência acima; o índice único barra o segundo.
+            throw new RegraNegocioException(EMAIL_EM_USO);
+        }
     }
 
     // ---------- administração ----------

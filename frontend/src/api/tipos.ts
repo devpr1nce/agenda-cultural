@@ -110,6 +110,13 @@ export interface LocalResumo {
   slug: string;
 }
 
+export interface LoginPedido {
+  /** @minLength 1 */
+  email: string;
+  /** @minLength 1 */
+  senha: string;
+}
+
 export interface PaginaRespostaEventoResumo {
   itens: EventoResumo[];
   /** @format int32 */
@@ -118,6 +125,25 @@ export interface PaginaRespostaEventoResumo {
   totalItens: number;
   /** @format int32 */
   totalPaginas: number;
+}
+
+export interface RegistroForm {
+  /**
+   * @format email
+   * @minLength 0
+   * @maxLength 160
+   */
+  email: string;
+  /**
+   * @minLength 0
+   * @maxLength 120
+   */
+  nome: string;
+  /**
+   * @minLength 8
+   * @maxLength 2147483647
+   */
+  senha: string;
 }
 
 export interface Repeticao {
@@ -133,6 +159,34 @@ export interface SessaoResposta {
 export interface SiteResposta {
   onde: string;
   zona: string;
+}
+
+export interface SolicitacaoForm {
+  /**
+   * @minLength 0
+   * @maxLength 200
+   */
+  contato: string;
+  /**
+   * @minLength 0
+   * @maxLength 120
+   */
+  estabelecimento: string;
+  /**
+   * @minLength 0
+   * @maxLength 1000
+   */
+  mensagem: string;
+}
+
+export interface SolicitacaoResposta {
+  ultima: UltimaSolicitacao | null;
+}
+
+export interface UltimaSolicitacao {
+  estabelecimento: string;
+  motivoRejeicao: string | null;
+  status: "PENDENTE" | "APROVADA" | "REJEITADA";
 }
 
 export interface UsuarioDaSessao {

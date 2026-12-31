@@ -50,6 +50,64 @@
         "tags" : [ "catalogo-api-controller" ]
       }
     },
+    "/api/v1/conta/solicitacao" : {
+      "get" : {
+        "operationId" : "solicitacao",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SolicitacaoResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "conta-api-controller" ]
+      },
+      "post" : {
+        "operationId" : "solicitar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SolicitacaoForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "conta-api-controller" ]
+      }
+    },
+    "/api/v1/contas" : {
+      "post" : {
+        "operationId" : "criar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegistroForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "conta-api-controller" ]
+      }
+    },
     "/api/v1/csrf" : {
       "get" : {
         "operationId" : "csrf",
@@ -234,6 +292,32 @@
       },
       "get" : {
         "operationId" : "sessao",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sessao-api-controller" ]
+      },
+      "post" : {
+        "operationId" : "entrar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginPedido"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -556,6 +640,20 @@
         },
         "required" : [ "bairro", "descricao", "nome", "slug" ]
       },
+      "LoginPedido" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "senha" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "email", "senha" ]
+      },
       "PaginaRespostaEventoResumo" : {
         "type" : "object",
         "properties" : {
@@ -579,6 +677,28 @@
           }
         },
         "required" : [ "itens", "pagina", "totalItens", "totalPaginas" ]
+      },
+      "RegistroForm" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 160,
+            "minLength" : 0
+          },
+          "nome" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "senha" : {
+            "type" : "string",
+            "maxLength" : 2147483647,
+            "minLength" : 8
+          }
+        },
+        "required" : [ "email", "nome", "senha" ]
       },
       "Repeticao" : {
         "type" : "object",
@@ -617,6 +737,56 @@
           }
         },
         "required" : [ "onde", "zona" ]
+      },
+      "SolicitacaoForm" : {
+        "type" : "object",
+        "properties" : {
+          "contato" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "estabelecimento" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "mensagem" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "contato", "estabelecimento", "mensagem" ]
+      },
+      "SolicitacaoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "ultima" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/UltimaSolicitacao"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "ultima" ]
+      },
+      "UltimaSolicitacao" : {
+        "type" : "object",
+        "properties" : {
+          "estabelecimento" : {
+            "type" : "string"
+          },
+          "motivoRejeicao" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDENTE", "APROVADA", "REJEITADA" ]
+          }
+        },
+        "required" : [ "estabelecimento", "motivoRejeicao", "status" ]
       },
       "UsuarioDaSessao" : {
         "type" : "object",

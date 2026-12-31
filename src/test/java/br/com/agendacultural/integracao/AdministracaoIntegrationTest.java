@@ -1,5 +1,4 @@
 package br.com.agendacultural.integracao;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
@@ -10,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,6 +37,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -80,8 +81,8 @@ class AdministracaoIntegrationTest {
     @Test
     void pedidoAprovadoLiberaAAreaDoOrganizador() throws Exception {
         mvc.perform(get("/organizador/eventos").with(user(ana))).andExpect(status().isForbidden());
-        pedir().andExpect(flash().attribute("sucesso", "Pedido enviado."));
-        mvc.perform(get("/conta/organizador").with(user(ana))).andExpect(content().string(containsString("está em análise")));
+        pedir().andExpect(status().isCreated());
+        solicitacaoDaAna().andExpect(jsonPath("$.ultima.status").value("PENDENTE"));
         mvc.perform(get("/admin/solicitacoes").with(user(admin)))
                 .andExpect(content().string(containsString("Bar da Ana"))).andExpect(content().string(containsString("@bardaana")));
 
@@ -102,10 +103,9 @@ class AdministracaoIntegrationTest {
         mvc.perform(post("/admin/solicitacoes/" + idDoPedido() + "/rejeitar").with(user(admin)).with(csrf())
                 .param("motivo", "Não achamos o perfil")).andExpect(flash().attribute("sucesso", "Pedido recusado."));
 
-        mvc.perform(get("/conta/organizador").with(user(ana)))
-                .andExpect(content().string(containsString("Não achamos o perfil")))
-                .andExpect(content().string(containsString("Enviar pedido")));
-        pedir().andExpect(flash().attribute("sucesso", "Pedido enviado."));
+        solicitacaoDaAna().andExpect(jsonPath("$.ultima.status").value("REJEITADA"))
+                .andExpect(jsonPath("$.ultima.motivoRejeicao").value("Não achamos o perfil"));
+        pedir().andExpect(status().isCreated());
         assertThat(papelDaAna()).isEqualTo("USUARIO");
     }
 
@@ -141,10 +141,20 @@ class AdministracaoIntegrationTest {
     }
 
     @Test
-    void pedidoSemContatoVoltaAoFormulario() throws Exception {
-        mvc.perform(post("/conta/organizador").with(user(ana)).with(csrf()).param("estabelecimento", "Bar"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Informe um site, Instagram ou telefone")));
+    void pedidoSemContatoOuRepetidoERecusado() throws Exception {
+        solicitacaoDaAna().andExpect(jsonPath("$.ultima").isEmpty());
+        enviarPedido("{\"estabelecimento\":\"Bar\"}").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos[0].campo").value("contato"))
+                .andExpect(jsonPath("$.campos[0].mensagem").value("Informe um site, Instagram ou telefone"));
+        pedir();
+        pedir().andExpect(status().isConflict()).andExpect(jsonPath("$.detail").value("Você já tem um pedido em análise"));
+    }
+
+    @Test
+    void visitanteNaoPedeNemVePedido() throws Exception {
+        mvc.perform(get("/api/v1/conta/solicitacao")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/conta/solicitacao").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isUnauthorized());
     }
 
     @ParameterizedTest
@@ -158,7 +168,7 @@ class AdministracaoIntegrationTest {
                 .andExpect(status().isForbidden());
         mvc.perform(post("/admin/usuarios/" + ana.id() + "/desativar").with(user(intruso)).with(csrf()))
                 .andExpect(status().isForbidden());
-        mvc.perform(get("/admin/usuarios")).andExpect(redirectedUrlPattern("**/login"));
+        mvc.perform(get("/admin/usuarios")).andExpect(redirectedUrlPattern("**/login?continuar=%2Fadmin%2Fusuarios"));
         assertThat(papelDaAna()).isEqualTo("USUARIO");
     }
 
@@ -238,8 +248,16 @@ class AdministracaoIntegrationTest {
     }
 
     private ResultActions pedir() throws Exception {
-        return mvc.perform(post("/conta/organizador").with(user(ana)).with(csrf())
-                .param("estabelecimento", "Bar da Ana").param("contato", "@bardaana"));
+        return enviarPedido("{\"estabelecimento\":\"Bar da Ana\",\"contato\":\"@bardaana\"}");
+    }
+
+    private ResultActions enviarPedido(String json) throws Exception {
+        return mvc.perform(post("/api/v1/conta/solicitacao").with(user(ana)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    private ResultActions solicitacaoDaAna() throws Exception {
+        return mvc.perform(get("/api/v1/conta/solicitacao").with(user(ana))).andExpect(status().isOk());
     }
 
     private ResultActions decidir(String acao) throws Exception {

@@ -19,7 +19,7 @@ const LINKS: LinkDoMenu[] = [
   { para: '/organizador/eventos', texto: 'Meus eventos', papeis: ['ORGANIZADOR', 'ADMIN'] },
   { para: '/organizador/locais', texto: 'Meus locais', papeis: ['ORGANIZADOR', 'ADMIN'] },
   { para: '/admin/solicitacoes', texto: 'Administração', papeis: ['ADMIN'] },
-  { para: '/conta/organizador', texto: 'Quero divulgar eventos', papeis: ['USUARIO'] },
+  { para: '/conta/organizador', texto: 'Quero divulgar eventos', papeis: ['USUARIO'], react: true },
 ];
 
 interface CabecalhoProps {
@@ -52,8 +52,8 @@ export function Cabecalho({ usuario, aoSair }: CabecalhoProps) {
         )}
         {usuario === null && (
           <>
-            <NavLink to="/login" reloadDocument>Entrar</NavLink>
-            <NavLink to="/registro" reloadDocument className={estilo.criar}>Criar conta</NavLink>
+            <NavLink to="/login">Entrar</NavLink>
+            <NavLink to="/registro" className={estilo.criar}>Criar conta</NavLink>
           </>
         )}
       </nav>
