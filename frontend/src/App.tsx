@@ -45,7 +45,7 @@ function Moldura() {
       await api.sair();
       // Sai antes da página da conta: como visitante, ela mandaria para o login.
       if (pathname.startsWith('/conta/')) await navegar('/eventos', { flushSync: true });
-      trocarUsuario(cache, null);
+      await trocarUsuario(cache, null);
       avisar('Você saiu da sua conta');
     } catch (erro) {
       avisar(erro instanceof ErroApi ? erro.message : 'Não foi possível sair. Tente de novo');

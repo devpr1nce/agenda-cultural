@@ -21,7 +21,7 @@ export const RESPOSTAS: Record<string, unknown> = {
   '/eventos': { itens: [evento({ slug: 'achado', titulo: 'Achado' })], pagina: 0, totalItens: 13, totalPaginas: 2 },
 };
 
-/** A tela inteira, com a API trocada por respostas prontas. Um ErroApi vira a resposta de erro dele.
+/** A tela inteira, com a API trocada por respostas prontas. Um ErroApi vira a resposta de erro dele, e uma promessa, uma resposta atrasada.
  * A chave de uma escrita leva o método: 'POST /sessao'. */
 export function abrir(endereco: string, mudancas: Record<string, unknown> = {}) {
   const buscas: string[] = [];
@@ -31,7 +31,7 @@ export function abrir(endereco: string, mudancas: Record<string, unknown> = {}) 
     if (rota === '/eventos') buscas.push(filtros ?? '');
     const escrita = opcoes?.method;
     if (escrita) envios.push({ rota: `${escrita} ${rota}`, corpo: opcoes.body ? JSON.parse(String(opcoes.body)) : null });
-    const corpo = { ...RESPOSTAS, ...mudancas }[escrita ? `${escrita} ${rota}` : rota];
+    const corpo = await { ...RESPOSTAS, ...mudancas }[escrita ? `${escrita} ${rota}` : rota];
     if (corpo === 404) return new Response('{"detail":"Não encontrado"}', { status: 404 });
     if (corpo instanceof ErroApi) {
       return new Response(JSON.stringify({ detail: corpo.message, campos: corpo.campos }), { status: corpo.status });

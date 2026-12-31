@@ -22,7 +22,7 @@ export function CriarConta() {
     const [email, senha] = [valor('email'), valor('senha')];
     await api.criarConta({ nome: valor('nome'), email, senha });
     try {
-      trocarUsuario(cache, await api.entrar({ email, senha }));
+      await trocarUsuario(cache, await api.entrar({ email, senha }));
       avisar('Conta criada');
     } catch {
       // A conta já existe: mostrar o erro aqui faria a pessoa tentar criá-la de novo.

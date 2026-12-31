@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import { ErroApi } from '../api/cliente';
@@ -18,6 +18,18 @@ test('entrar envia os dados, mostra o nome no menu e volta à página pedida', a
   expect(onde()).toBe('/conta/organizador');
   expect(screen.getByText('Ana')).toBeInTheDocument();
   expect(envios).toEqual([{ rota: 'POST /sessao', corpo: { email: 'ana@teste.com', senha: '12345678' } }]);
+});
+
+// Em conexão lenta, dá para entrar antes de chegar a resposta de quem estava logado ao abrir a página.
+test('resposta atrasada da sessão não desfaz o login', async () => {
+  let responder = () => {};
+  const atrasada = new Promise<unknown>((pronta) => { responder = () => pronta({ usuario: null }); });
+  const { onde } = abrir('/login', { '/sessao': atrasada, 'POST /sessao': ANA });
+  await screen.findByLabelText('E-mail');
+  await clicar('Entrar');
+  await waitFor(() => expect(onde()).toBe('/eventos'));
+  await act(async () => { responder(); await new Promise((r) => setTimeout(r, 20)); });
+  expect(screen.getByText('Ana')).toBeInTheDocument();
 });
 
 test('senha errada avisa e mantém o e-mail digitado', async () => {

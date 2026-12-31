@@ -15,7 +15,7 @@ export function valeRepetir(tentativas: number, erro: Error): boolean {
 export function criarConsultas(): QueryClient {
   // A sessão acabou enquanto a página estava aberta: ela passa a ser de visitante, e as telas de conta pedem o login.
   const onError = (erro: Error) => {
-    if (erro instanceof ErroApi && erro.status === 401) trocarUsuario(cache, null);
+    if (erro instanceof ErroApi && erro.status === 401) void trocarUsuario(cache, null);
   };
   const cache = new QueryClient({
     queryCache: new QueryCache({ onError }),
@@ -26,7 +26,9 @@ export function criarConsultas(): QueryClient {
 }
 
 /** Ao entrar e ao sair, apaga o que era da outra conta, para não aparecer a quem usar o navegador depois. */
-export function trocarUsuario(cache: QueryClient, usuario: UsuarioDaSessao | null) {
+export async function trocarUsuario(cache: QueryClient, usuario: UsuarioDaSessao | null) {
+  // Uma consulta feita antes da troca pode responder depois dela, e desfaria o que é gravado aqui.
+  await cache.cancelQueries({ queryKey: consultas.sessao.queryKey });
   cache.removeQueries({ queryKey: DA_CONTA });
   cache.setQueryData(consultas.sessao.queryKey, usuario);
 }
