@@ -107,8 +107,9 @@ public class EventoService {
                 .and(EventoSpecs.terminaDepoisDe(clock.instant()));
     }
 
+    /** Mesma regra da agenda: com o local desativado, o link direto também sai do ar. */
     public Evento buscarPublicoPorSlug(String slug) {
-        return eventos.findBySlugAndStatusIn(slug, VISIVEIS_NO_DETALHE)
+        return eventos.findBySlugAndStatusInAndLocalAtivoTrue(slug, VISIVEIS_NO_DETALHE)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Evento não encontrado"));
     }
 

@@ -2,6 +2,7 @@ package br.com.agendacultural.evento;
 
 import br.com.agendacultural.catalogo.BairroRepository;
 import br.com.agendacultural.catalogo.CategoriaRepository;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,7 +26,7 @@ public class EventoController {
     }
 
     @GetMapping
-    public String agenda(@ModelAttribute("filtro") EventoFiltro filtro, Model model) {
+    public String agenda(@Valid @ModelAttribute("filtro") EventoFiltro filtro, Model model) {
         model.addAttribute("pagina", service.buscarAgenda(filtro));
         model.addAttribute("periodos", Periodo.values());
         model.addAttribute("categorias", categorias.findAllByOrderByNomeAsc());

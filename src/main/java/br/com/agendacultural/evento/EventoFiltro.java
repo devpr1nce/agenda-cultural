@@ -2,13 +2,19 @@ package br.com.agendacultural.evento;
 
 import java.math.BigDecimal;
 
+import jakarta.validation.constraints.Digits;
+
 /** Parâmetros da URL da agenda: /eventos?periodo=HOJE&categoriaId=1&q=forró */
 public class EventoFiltro {
+
+    /** Bem acima do uso real. Sem um teto, página x tamanho estoura o int da consulta. */
+    private static final int PAGINA_MAXIMA = 10_000;
 
     private Periodo periodo = Periodo.PROXIMOS;
     private Long categoriaId;
     private Long bairroId;
     private boolean gratuito;
+    @Digits(integer = 8, fraction = 2)
     private BigDecimal precoMax;
     private String q;
     private int pagina;
@@ -32,5 +38,5 @@ public class EventoFiltro {
     }
 
     public int getPagina() { return pagina; }
-    public void setPagina(int pagina) { this.pagina = Math.max(0, pagina); }
+    public void setPagina(int pagina) { this.pagina = Math.clamp(pagina, 0, PAGINA_MAXIMA); }
 }

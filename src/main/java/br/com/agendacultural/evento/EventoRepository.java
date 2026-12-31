@@ -30,7 +30,7 @@ public interface EventoRepository extends JpaRepository<Evento, Long>, JpaSpecif
     Page<Evento> findAll(Specification<Evento> spec, Pageable pageable);
 
     @EntityGraph(attributePaths = {"local", "local.bairro", "categoria", "serie"})
-    Optional<Evento> findBySlugAndStatusIn(String slug, Collection<StatusEvento> status);
+    Optional<Evento> findBySlugAndStatusInAndLocalAtivoTrue(String slug, Collection<StatusEvento> status);
 
     @EntityGraph(attributePaths = {"local", "local.bairro", "categoria"})
     Optional<Evento> findWithRelacionamentosById(Long id);
