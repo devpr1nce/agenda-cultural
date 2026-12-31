@@ -85,14 +85,25 @@ As regras completas estão em [Eventos recorrentes](decisoes/eventos-recorrentes
 | `DB_USER` | Usuário do banco | `agenda` |
 | `DB_PASSWORD` | Senha do banco | `agenda` |
 | `DB_URL` | Endereço JDBC, ao rodar sem o compose | `jdbc:postgresql://localhost:5432/agenda` |
+| `IBGE_IMPORTAR` | Códigos IBGE das cidades cujos bairros serão importados ao iniciar, separados por vírgula | vazio |
 | `SENHA_DEMO` | Senha dos usuários de demonstração, ao rodar sem o compose | `senha123` |
 | `SPRING_PROFILES_ACTIVE` | Perfil do Spring, ao rodar pela IDE ou pelo `.jar`. No `spring-boot:run`, use `-Dspring-boot.run.profiles` | nenhum |
 
-Para trocar o título da página inicial, ajuste `app.onde` em `application.yml` (ex.: `em Olinda`). Os bairros são os de Maceió, definidos na migration `V7`.
+Para trocar o título da página inicial, ajuste `app.onde` em `application.yml` (ex.: `em Olinda`).
 
 Para mudar o intervalo do encerramento automático, ajuste `app.encerramento.intervalo` em `application.yml` (ex.: `PT30M` para 30 minutos). A rotina que cria as datas das séries usa `app.series.intervalo`.
 
-O docker compose lê `DB_NAME`, `DB_USER` e `DB_PASSWORD` de um arquivo `.env`. Use o [`.env.example`](../.env.example) como modelo.
+O docker compose lê `DB_NAME`, `DB_USER`, `DB_PASSWORD` e `IBGE_IMPORTAR` de um arquivo `.env`. Use o [`.env.example`](../.env.example) como modelo.
+
+### Bairros e cidades
+
+Os 49 bairros de Maceió vêm prontos na migration `V9`. Para usar outra cidade:
+
+1. Inicie a aplicação com `IBGE_IMPORTAR` igual ao código IBGE do município (7 dígitos). Ex.: `IBGE_IMPORTAR=2611606` para o Recife.
+2. Confira no log quantos bairros entraram. Importar de novo não duplica nem apaga nada.
+3. Troque `app.cidade-ibge` e `app.onde` em `application.yml`. As telas mostram os bairros de uma cidade por vez.
+
+Os dados são do Censo 2022, na API pública do IBGE. Alguns municípios, como São Paulo e Brasília, não têm bairros nessa base. Se o IBGE estiver fora do ar, o erro vai para o log e a aplicação sobe normalmente.
 
 ## Testes
 
@@ -100,7 +111,7 @@ O docker compose lê `DB_NAME`, `DB_USER` e `DB_PASSWORD` de um arquivo `.env`. 
 ./mvnw verify
 ```
 
-São 94 testes: 74 unitários e 20 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 108 testes: 83 unitários e 25 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -122,7 +133,7 @@ br.com.agendacultural
 ├── config/      segurança, fuso horário, relógio, dados de demonstração
 ├── shared/      exceções e utilitários (slug)
 ├── usuario/     cadastro, login e usuário logado
-├── catalogo/    bairros e categorias
+├── catalogo/    cidades, bairros (com importador do IBGE) e categorias
 ├── local/       CRUD de locais (público + área do organizador)
 └── evento/      CRUD de eventos, séries recorrentes, filtros da agenda e ciclo de status
 ```
@@ -149,6 +160,7 @@ Toda decisão tem um ganho e um custo.
 | **Encerramento em um único `UPDATE`**, disparado por `@Scheduled` ao iniciar e a cada hora | Não carrega eventos na memória, e duas instâncias rodando juntas não causam erro nem efeito extra. | A regra fica na consulta, fora da entidade, e o `@PreUpdate` não dispara. O status pode atrasar até uma hora, mas a agenda não é afetada, porque já filtra pelo horário de fim. |
 | **Evento recorrente como série + um evento por data** ([detalhes](decisoes/eventos-recorrentes.md)) | Cada data pode ser cancelada ou remarcada sozinha, e agenda, filtros e encerramento funcionam sem mudança. | Os dados se repetem em cada data, e mudar todas exige editar uma a uma. |
 | **Evento publicado não aceita fim no passado** | Um erro de digitação na edição não encerra o evento para sempre. | Não dá para corrigir os dados de um evento que já terminou. |
+| **Bairro identificado pelo código do IBGE**, e não pelo nome | Reimportar não duplica, e cidades com dois bairros de mesmo nome funcionam. | Bairros de mesmo nome na mesma cidade aparecem iguais no filtro. |
 
 ## Roadmap
 
@@ -157,6 +169,9 @@ Toda decisão tem um ganho e um custo.
 - [x] Job que encerra eventos passados
 - [x] Eventos recorrentes (semanais e quinzenais)
 - [ ] Editar todas as datas de uma série e repetição mensal
+- [x] Bairros de Maceió e importador do IBGE
+- [ ] Filtro por cidade
+- [ ] Link para a página de compra do ingresso
 - [ ] Revisão de segurança para produção
 - [ ] Deploy público
 - [ ] Favoritos e seguir locais

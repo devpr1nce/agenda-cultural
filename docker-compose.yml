@@ -25,6 +25,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-agenda}
       DB_USER: ${DB_USER:-agenda}
       DB_PASSWORD: ${DB_PASSWORD:-agenda}
+      IBGE_IMPORTAR: ${IBGE_IMPORTAR:-}
       SPRING_PROFILES_ACTIVE: dev
     ports:
       - "8080:8080"

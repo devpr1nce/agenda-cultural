@@ -6,6 +6,7 @@ import java.time.temporal.ChronoUnit;
 
 import br.com.agendacultural.catalogo.Bairro;
 import br.com.agendacultural.catalogo.Categoria;
+import br.com.agendacultural.catalogo.Cidade;
 import br.com.agendacultural.evento.ClassificacaoEtaria;
 import br.com.agendacultural.evento.DadosEvento;
 import br.com.agendacultural.local.Local;
@@ -36,7 +37,7 @@ public final class Fixtures {
         Local l = new Local(dono, "local-" + id);
         ReflectionTestUtils.setField(l, "id", id);
         ReflectionTestUtils.setField(l, "nome", "Local " + id);
-        ReflectionTestUtils.setField(l, "bairro", new Bairro("Centro"));
+        ReflectionTestUtils.setField(l, "bairro", new Bairro(new Cidade(2704302, "Maceió", "AL"), 2704302007L, "Centro"));
         return l;
     }
 

@@ -1,6 +1,6 @@
 package br.com.agendacultural.local;
 
-import br.com.agendacultural.catalogo.BairroRepository;
+import br.com.agendacultural.catalogo.BairroService;
 import br.com.agendacultural.shared.RegraNegocioException;
 import br.com.agendacultural.usuario.UsuarioLogado;
 import jakarta.validation.Valid;
@@ -20,9 +20,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class OrganizadorLocalController {
 
     private final LocalService service;
-    private final BairroRepository bairros;
+    private final BairroService bairros;
 
-    public OrganizadorLocalController(LocalService service, BairroRepository bairros) {
+    public OrganizadorLocalController(LocalService service, BairroService bairros) {
         this.service = service;
         this.bairros = bairros;
     }
@@ -88,7 +88,7 @@ public class OrganizadorLocalController {
 
     private String formulario(Long id, Model model) {
         model.addAttribute("localId", id);
-        model.addAttribute("bairros", bairros.findAllByOrderByNomeAsc());
+        model.addAttribute("bairros", bairros.daCidadeAtual());
         return "organizador/locais/form";
     }
 }

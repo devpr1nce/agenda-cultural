@@ -1,6 +1,6 @@
 package br.com.agendacultural.local;
 
-import br.com.agendacultural.catalogo.BairroRepository;
+import br.com.agendacultural.catalogo.BairroService;
 import br.com.agendacultural.evento.EventoService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,9 +16,9 @@ public class LocalController {
 
     private final LocalService service;
     private final EventoService eventoService;
-    private final BairroRepository bairros;
+    private final BairroService bairros;
 
-    public LocalController(LocalService service, EventoService eventoService, BairroRepository bairros) {
+    public LocalController(LocalService service, EventoService eventoService, BairroService bairros) {
         this.service = service;
         this.eventoService = eventoService;
         this.bairros = bairros;
@@ -27,7 +27,7 @@ public class LocalController {
     @GetMapping
     public String listar(@RequestParam(required = false) Long bairroId, Model model) {
         model.addAttribute("locais", service.listarAtivos(bairroId));
-        model.addAttribute("bairros", bairros.findAllByOrderByNomeAsc());
+        model.addAttribute("bairros", bairros.daCidadeAtual());
         model.addAttribute("bairroId", bairroId);
         return "locais/lista";
     }

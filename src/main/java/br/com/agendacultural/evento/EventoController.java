@@ -1,6 +1,6 @@
 package br.com.agendacultural.evento;
 
-import br.com.agendacultural.catalogo.BairroRepository;
+import br.com.agendacultural.catalogo.BairroService;
 import br.com.agendacultural.catalogo.CategoriaRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,9 +16,9 @@ public class EventoController {
 
     private final EventoService service;
     private final CategoriaRepository categorias;
-    private final BairroRepository bairros;
+    private final BairroService bairros;
 
-    public EventoController(EventoService service, CategoriaRepository categorias, BairroRepository bairros) {
+    public EventoController(EventoService service, CategoriaRepository categorias, BairroService bairros) {
         this.service = service;
         this.categorias = categorias;
         this.bairros = bairros;
@@ -29,7 +29,7 @@ public class EventoController {
         model.addAttribute("pagina", service.buscarAgenda(filtro));
         model.addAttribute("periodos", Periodo.values());
         model.addAttribute("categorias", categorias.findAllByOrderByNomeAsc());
-        model.addAttribute("bairros", bairros.findAllByOrderByNomeAsc());
+        model.addAttribute("bairros", bairros.daCidadeAtual());
         return "eventos/lista";
     }
 
