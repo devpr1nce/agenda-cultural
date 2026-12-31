@@ -20,12 +20,12 @@
         <thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Situação</th><th>Ações</th></tr></thead>
         <tbody>
         <tr th:each="u : ${pagina.content}">
-            <td th:text="${u.nome}">Ana</td>
-            <td th:text="${u.email}">ana@exemplo.com</td>
-            <td th:text="${u.papel.descricao}">Usuário</td>
-            <td><span class="status" th:classappend="${u.ativo} ? 'publicado' : 'cancelado'"
+            <td data-rotulo="Nome" th:text="${u.nome}">Ana</td>
+            <td data-rotulo="E-mail" class="longo" th:text="${u.email}">ana@exemplo.com</td>
+            <td data-rotulo="Papel" th:text="${u.papel.descricao}">Usuário</td>
+            <td data-rotulo="Situação"><span class="status" th:classappend="${u.ativo} ? 'publicado' : 'cancelado'"
                       th:text="${u.ativo} ? 'Ativa' : 'Desativada'"></span></td>
-            <td class="acoes">
+            <td data-rotulo="Ações" class="acoes">
                 <form class="inline" method="post" th:if="${u.ativo and u.papel.name() != 'ADMIN'}"
                       th:action="@{/admin/usuarios/{id}/desativar(id=${u.id})}">
                     <button type="submit" class="link perigo">Desativar</button>
