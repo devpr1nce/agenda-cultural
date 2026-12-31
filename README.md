@@ -27,7 +27,7 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 | Consultas sem N+1 | `@EntityGraph` traz local, bairro e categoria na mesma consulta da agenda. | [`EventoRepository.java`](src/main/java/br/com/agendacultural/evento/EventoRepository.java) |
 | Eventos recorrentes | A série guarda o evento base, e cada data é um evento próprio. A data prevista fica separada do início real, então remarcar não duplica a ocorrência. | [Decisão](docs/decisoes/eventos-recorrentes.md), [`SerieEvento.java`](src/main/java/br/com/agendacultural/evento/SerieEvento.java), [`SerieService.java`](src/main/java/br/com/agendacultural/evento/SerieService.java) |
 | Rotina agendada | Um `@Scheduled` chama o service, que encerra tudo em um único `UPDATE`. Rodar de novo não causa efeito extra. | [`EncerramentoJob.java`](src/main/java/br/com/agendacultural/evento/EncerramentoJob.java), [`EventoRepository.java`](src/main/java/br/com/agendacultural/evento/EventoRepository.java) |
-| Testes com banco real | 108 testes automáticos, 25 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
+| Testes com banco real | 109 testes automáticos, 26 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
 
 ## Ciclo de um evento
 

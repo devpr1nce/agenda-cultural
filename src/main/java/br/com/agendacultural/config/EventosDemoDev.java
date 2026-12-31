@@ -47,7 +47,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Profile("dev")
-@Order(2) // depois do DadosDemoDev, que cria o organizador
+@Order(2) // depois do DadosDemoDev (organizador) e do ImportadorBairros (bairros)
 @ConditionalOnProperty("app.dev.criar-eventos-demo")
 public class EventosDemoDev implements ApplicationRunner {
 
@@ -211,7 +211,12 @@ public class EventosDemoDev implements ApplicationRunner {
     }
 
     private void preencher(UsuarioLogado organizador) {
-        Map<String, Local> locais = garantirLocais(organizador);
+        List<Bairro> todosBairros = bairros.daCidadeAtual();
+        if (todosBairros.isEmpty()) {
+            log.warn("A cidade configurada não tem bairros: eventos de demonstração não foram criados");
+            return;
+        }
+        Map<String, Local> locais = garantirLocais(organizador, todosBairros);
         Map<String, Long> idsCategoria = categorias.findAll().stream()
                 .collect(Collectors.toMap(Categoria::getSlug, Categoria::getId));
         Instant agora = clock.instant();
@@ -233,9 +238,8 @@ public class EventosDemoDev implements ApplicationRunner {
         }
     }
 
-    private Map<String, Local> garantirLocais(UsuarioLogado organizador) {
+    private Map<String, Local> garantirLocais(UsuarioLogado organizador, List<Bairro> todosBairros) {
         List<Local> existentes = localService.listarDoUsuario(organizador);
-        List<Bairro> todosBairros = bairros.daCidadeAtual();
         return LOCAIS.stream().collect(Collectors.toMap(LocalDemo::nome, demo -> {
             // Pelo slug, que não muda quando o local é renomeado na tela. O sufixo numérico
             // aparece quando outro organizador já usava o mesmo nome (ex.: galpao-27-2).
