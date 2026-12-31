@@ -25,9 +25,17 @@ public class ContaAtualizadaFilter extends OncePerRequestFilter {
             .<RequestMatcher>map(PathPatternRequestMatcher.withDefaults()::matcher).toList());
 
     private final UsuarioRepository usuarios;
+    private final SessaoEncerrada aoEncerrar;
 
-    public ContaAtualizadaFilter(UsuarioRepository usuarios) {
+    /** Como avisar: as páginas voltam ao login, e a API responde 401. */
+    @FunctionalInterface
+    public interface SessaoEncerrada {
+        void responder(HttpServletRequest request, HttpServletResponse response) throws IOException;
+    }
+
+    public ContaAtualizadaFilter(UsuarioRepository usuarios, SessaoEncerrada aoEncerrar) {
         this.usuarios = usuarios;
+        this.aoEncerrar = aoEncerrar;
     }
 
     /** Arquivos públicos são muitos por página e não mudam conforme a conta. */
@@ -42,7 +50,7 @@ public class ContaAtualizadaFilter extends OncePerRequestFilter {
         Authentication autenticacao = SecurityContextHolder.getContext().getAuthentication();
         if (autenticacao != null && autenticacao.getPrincipal() instanceof UsuarioLogado naSessao && mudou(naSessao)) {
             new SecurityContextLogoutHandler().logout(request, response, autenticacao);
-            response.sendRedirect(request.getContextPath() + "/login?encerrada");
+            aoEncerrar.responder(request, response);
             return;
         }
         chain.doFilter(request, response);

@@ -62,6 +62,29 @@ public class EventoService {
     // ---------- área pública ----------
 
     public Page<Evento> buscarAgenda(EventoFiltro filtro) {
+        return eventos.findAll(Specification.allOf(filtros(filtro)), porInicio(filtro.getPagina(), tamanhoPagina));
+    }
+
+    /** Os primeiros da agenda, sem os cancelados. */
+    List<Evento> publicados(EventoFiltro filtro, int maximo) {
+        List<Specification<Evento>> specs = filtros(filtro);
+        specs.add(EventoSpecs.publicado());
+        return eventos.findAll(Specification.allOf(specs), porInicio(0, maximo)).getContent();
+    }
+
+    List<Evento> publicadosComImagem(int maximo) {
+        List<Specification<Evento>> specs = filtros(new EventoFiltro());
+        specs.add(EventoSpecs.publicado());
+        specs.add(EventoSpecs.comImagem());
+        return eventos.findAll(Specification.allOf(specs), porInicio(0, maximo)).getContent();
+    }
+
+    /** Ordenação fixa: aceitar campo livre da URL abriria brecha. O id desempata, para nada se repetir entre páginas. */
+    private static PageRequest porInicio(int pagina, int tamanho) {
+        return PageRequest.of(pagina, tamanho, Sort.by("inicio", "id").ascending());
+    }
+
+    private List<Specification<Evento>> filtros(EventoFiltro filtro) {
         List<Specification<Evento>> specs = new ArrayList<>();
         specs.add(EventoSpecs.visivelNaAgenda());
         specs.add(especificacaoDoPeriodo(filtro.getPeriodo()));
@@ -80,9 +103,7 @@ public class EventoService {
         if (filtro.getQ() != null && !filtro.getQ().isBlank()) {
             specs.add(EventoSpecs.contendoTexto(filtro.getQ().trim()));
         }
-        // Ordenação fixa: aceitar campo livre da URL abriria brecha.
-        var pagina = PageRequest.of(filtro.getPagina(), tamanhoPagina, Sort.by("inicio").ascending());
-        return eventos.findAll(Specification.allOf(specs), pagina);
+        return specs;
     }
 
     Specification<Evento> especificacaoDoPeriodo(Periodo periodo) {

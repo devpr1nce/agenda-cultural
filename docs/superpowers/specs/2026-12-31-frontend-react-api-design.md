@@ -1,6 +1,6 @@
 # Front-end em React e API REST
 
-**Situação:** aprovado em 31/12/2026. Etapa 0 em andamento.
+**Situação:** aprovado em 31/12/2026. Etapas 0 e 1 prontas.
 
 **Objetivo:** ter telas interativas, com um carrossel de eventos no estilo dos serviços de streaming, alimentadas por uma API REST. Quem visita deve descobrir eventos sem precisar saber o que procurar.
 
@@ -67,6 +67,7 @@ Tudo em `/api/v1`, com nomes em português, como no resto do projeto.
 | `GET /eventos/{slug}` | Um evento |
 | `GET /locais`, `GET /locais/{slug}` | Locais ativos. O segundo inclui os próximos eventos |
 | `GET /categorias`, `GET /bairros` | Opções dos filtros |
+| `GET /site` | Título da página inicial e fuso das datas |
 
 ### Conta
 

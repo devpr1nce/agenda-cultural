@@ -6,14 +6,20 @@ import br.com.agendacultural.usuario.LimiteTentativasFilter;
 import br.com.agendacultural.usuario.UsuarioRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AnyRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 /**
  * Login por sessão (formulário + cookie JSESSIONID).
@@ -30,12 +36,22 @@ public class SecurityConfig {
             "default-src 'self'", "img-src 'self' http: https:", "object-src 'none'",
             "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'");
 
+    private static final RequestMatcher API = PathPatternRequestMatcher.withDefaults().matcher("/api/**");
+
+    /** Leituras abertas a qualquer visitante. O resto da API exige login. */
+    private static final String[] API_PUBLICA = {"/api/v1/site", "/api/v1/vitrine", "/api/v1/eventos/**",
+            "/api/v1/locais/**", "/api/v1/categorias", "/api/v1/bairros"};
+
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, LimiteTentativas limite, UsuarioRepository usuarios) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, LimiteTentativas limite, UsuarioRepository usuarios,
+                                    RespostaDeAcessoApi respostaApi) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/eventos/**", "/locais/**",
                         "/login", "/registro", "/css/**", "/js/**", "/fonts/**", "/img/**", "/error").permitAll()
+                .requestMatchers(HttpMethod.GET, API_PUBLICA).permitAll()
+                // Documentação da API: fora do perfil dev, o springdoc fica desligado e estes endereços não existem.
+                .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/organizador/**").hasAnyRole("ORGANIZADOR", "ADMIN")
                 .anyRequest().authenticated())
@@ -44,9 +60,21 @@ public class SecurityConfig {
                 .usernameParameter("email")
                 .defaultSuccessUrl("/eventos", false)
                 .permitAll())
+            // A última linha é necessária: sem ela, quem não pede HTML explicitamente cairia na resposta da API.
+            .exceptionHandling(erros -> erros
+                .defaultAuthenticationEntryPointFor(respostaApi, API)
+                .defaultAuthenticationEntryPointFor(new LoginUrlAuthenticationEntryPoint("/login"), AnyRequestMatcher.INSTANCE)
+                .accessDeniedHandler((request, response, e) ->
+                        (API.matches(request) ? respostaApi : new AccessDeniedHandlerImpl()).handle(request, response, e)))
             // Não são @Component: o Spring Boot os registraria uma segunda vez, fora desta cadeia.
             .addFilterBefore(new LimiteTentativasFilter(limite), UsernamePasswordAuthenticationFilter.class)
-            .addFilterBefore(new ContaAtualizadaFilter(usuarios), AuthorizationFilter.class)
+            .addFilterBefore(new ContaAtualizadaFilter(usuarios, (request, response) -> {
+                if (API.matches(request)) {
+                    respostaApi.sessaoEncerrada(response);
+                } else {
+                    response.sendRedirect(request.getContextPath() + "/login?encerrada");
+                }
+            }), AuthorizationFilter.class)
             .headers(headers -> headers
                 .contentSecurityPolicy(csp -> csp.policyDirectives(POLITICA_DE_CONTEUDO))
                 .referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))

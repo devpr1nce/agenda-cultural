@@ -48,6 +48,13 @@ class AgendaCulturalIntegrationTest {
     }
 
     @Test
+    void documentacaoDaApiNaoExisteForaDoDesenvolvimento() throws Exception {
+        for (String url : new String[] {"/v3/api-docs", "/swagger-ui.html", "/swagger-ui/index.html"}) {
+            mvc.perform(get(url)).andExpect(status().isNotFound());
+        }
+    }
+
+    @Test
     void areaDoOrganizadorExigeLogin() throws Exception {
         mvc.perform(get("/organizador/eventos"))
                 .andExpect(status().is3xxRedirection())

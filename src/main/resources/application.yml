@@ -38,6 +38,14 @@ server:
     whitelabel:
       enabled: false
 
+# Documentação da API (OpenAPI), ligada só no perfil dev.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+  paths-to-match: /api/**
+
 app:
   # Fuso usado só na apresentação. No banco tudo fica em UTC.
   zona: America/Sao_Paulo
