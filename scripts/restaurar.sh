@@ -7,12 +7,15 @@ arquivo="/backups/$(basename "${1:?informe o arquivo do backup}")"
 [ -f "$arquivo" ] || { echo "Não encontrei $arquivo" >&2; exit 1; }
 
 atual="$PGDATABASE"
-novo="${atual}_restaurando"
-antigo="${atual}_antes_$(date +%Y%m%d_%H%M%S)"
+# Nomes curtos, sem usar o do banco atual: o PostgreSQL corta nomes em 63 caracteres,
+# e "nome-longo_sufixo" poderia virar o próprio banco atual.
+momento=$(date +%Y%m%d_%H%M%S)
+novo="restaurando_$momento"
+antigo="antes_da_restauracao_$momento"
 export PGDATABASE=postgres # não dá para renomear um banco estando conectado nele
 
 # Restaura à parte. Se o arquivo estiver ruim, o banco atual nem é tocado.
-dropdb --if-exists "$novo"
+# Se o nome já existir, createdb falha e o script para aqui. Os dropdb abaixo só apagam o que ele criou.
 createdb "$novo"
 if ! pg_restore --exit-on-error --single-transaction --no-owner --dbname="$novo" "$arquivo"; then
     dropdb "$novo"
