@@ -18,6 +18,25 @@ jobs:
       # O runner do GitHub tem Docker, então os testes com Testcontainers rodam aqui
       - run: ./mvnw -B verify
 
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # Os tipos precisam ser os do contrato da API (openapi.json), que um teste do Java confere
+      - run: npm run tipos && git diff --exit-code src/api/tipos.ts
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
   # Perde dados de propósito e recupera pelo backup
   backup:
     runs-on: ubuntu-latest

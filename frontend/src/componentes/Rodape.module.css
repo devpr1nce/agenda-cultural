@@ -1,0 +1,2 @@
+.rodape { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--espaco-4) var(--espaco-24); padding: var(--espaco-32) var(--margem); background: var(--tinta); color: #cfcee6; }
+.rodape strong { font: 800 var(--letra-24) / 1 var(--titulo); color: var(--papel); }

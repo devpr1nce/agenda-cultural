@@ -1,0 +1,4 @@
+.etiqueta { display: inline-block; padding: 0 var(--espaco-8); border-radius: var(--canto-6); font-size: var(--letra-14); font-weight: 600; line-height: 1.7; white-space: nowrap; }
+.neutro { background: var(--neutro-fundo); }
+.sucesso { background: var(--sucesso-fundo); color: var(--sucesso); }
+.erro { background: var(--erro-fundo); color: var(--erro); }

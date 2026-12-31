@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.agendacultural.evento.EventoResumo;
 import br.com.agendacultural.evento.EventoService;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,12 +17,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/locais")
 public class LocalApiController {
 
-    public record LocalResumo(String slug, String nome, String bairro, String descricao) {
+    public record LocalResumo(String slug, String nome, String bairro, @Schema(nullable = true) String descricao) {
     }
 
-    public record LocalDetalhe(String slug, String nome, String bairro, String endereco, String descricao,
-                               BigDecimal latitude, BigDecimal longitude, String telefone, String instagram,
-                               String site, List<EventoResumo> eventos) {
+    public record LocalDetalhe(
+            String slug,
+            String nome,
+            String bairro,
+            String endereco,
+            @Schema(nullable = true) String descricao,
+            @Schema(nullable = true) BigDecimal latitude,
+            @Schema(nullable = true) BigDecimal longitude,
+            @Schema(nullable = true) String telefone,
+            @Schema(nullable = true) String instagram,
+            @Schema(nullable = true) String site,
+            List<EventoResumo> eventos) {
     }
 
     private final LocalService locais;

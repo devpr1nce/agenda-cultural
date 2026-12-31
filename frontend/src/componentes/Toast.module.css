@@ -1,0 +1,3 @@
+.regiao { position: fixed; inset: auto var(--espaco-16) var(--espaco-24); display: flex; justify-content: center; pointer-events: none; z-index: 10; }
+.toast { padding: var(--espaco-12) var(--espaco-24); border-radius: var(--canto-10); background: var(--tinta); color: var(--papel); font-weight: 600; box-shadow: 0 0 0 2px var(--papel); animation: subir .2s ease-out; }
+@keyframes subir { from { opacity: 0; transform: translateY(var(--espaco-16)); } }

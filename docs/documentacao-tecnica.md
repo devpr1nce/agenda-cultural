@@ -98,6 +98,29 @@ As leituras públicas ficam em `/api/v1` e não exigem login:
 
 O restante da API, com login, está na [proposta do front-end](superpowers/specs/2026-12-31-frontend-react-api-design.md).
 
+## Front-end
+
+As novas telas ficam em `frontend/`, em React com TypeScript. Por enquanto há só a base: nenhuma página do site a usa ainda.
+
+Precisa do Node 24.15 ou mais novo, e da aplicação rodando em `localhost:8080`, de onde vêm os dados e as imagens:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Abra <http://localhost:5173/referencia>, a página com todos os componentes, cores, letras e espaços. Ela só existe em desenvolvimento. Se a aplicação estiver em outro endereço, defina `AGENDA_SERVIDOR`.
+
+- **Estilo:** use os valores de `src/estilos/tokens.css`, e não números ou cores soltas. Cada componente tem o seu `.module.css`.
+- **Testes e verificação:** `npm test`, `npm run lint` e `npm run build`.
+- **Quando a API mudar,** atualize o contrato e os tipos. Sem isso, o CI falha:
+
+```bash
+./mvnw test -Dtest=ContratoApiIntegrationTest -Dcontrato.atualizar=true
+cd frontend && npm run tipos
+```
+
 ## Configuração
 
 | Variável | Uso | Padrão |
@@ -203,7 +226,7 @@ O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor
 ./mvnw verify
 ```
 
-São 192 testes: 100 unitários e 92 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 193 testes: 100 unitários e 93 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -212,6 +235,7 @@ São 192 testes: 100 unitários e 92 de integração. Dos unitários, 46 são va
 | Linguagem | Java 21 |
 | Framework | Spring Boot 3.5 (Web, Validation, Data JPA) |
 | Telas | Thymeleaf + CSS próprio |
+| Novas telas | React, TypeScript, Vite, React Router e TanStack Query |
 | API | REST em JSON, documentada com OpenAPI (springdoc) |
 | Segurança | Spring Security com login por sessão e CSRF |
 | Banco | PostgreSQL 16 |
@@ -231,6 +255,8 @@ br.com.agendacultural
 ├── local/       CRUD de locais (público + área do organizador)
 └── evento/      CRUD de eventos, séries recorrentes, filtros da agenda e ciclo de status
 ```
+
+O front-end fica fora do código Java, em `frontend/src`: `api/` (contrato e chamadas), `componentes/`, `paginas/`, `estilos/` e `util/`.
 
 As ilustrações em `static/img` foram feitas para este projeto. As fontes em `static/fonts` usam a licença SIL OFL 1.1.
 
