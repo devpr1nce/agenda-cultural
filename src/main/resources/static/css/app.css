@@ -166,6 +166,7 @@ label.check { flex-direction: row !important; display: flex; align-items: center
 .decisao input { max-width: 14rem; }
 .busca-painel { max-width: 32rem; margin-bottom: 1.2rem; }
 .tabela td { overflow-wrap: anywhere; }
+.tabela .link { white-space: nowrap; }
 .status { font-size: .85rem; font-weight: 600; padding: .15rem .6rem; border-radius: 6px; background: #e4e6f0; white-space: nowrap; }
 .status.publicado { background: #d3f3e7; color: var(--sucesso); }
 .status.cancelado { background: #ffe1db; color: var(--erro); }
@@ -176,9 +177,29 @@ label.check { flex-direction: row !important; display: flex; align-items: center
     .cena { position: static; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; object-position: bottom; margin-bottom: 1.5rem; }
 }
 
+/* Sem largura para as colunas, cada linha vira um cartão. O nome da coluna vem do data-rotulo. */
+@media (max-width: 1100px) {
+    .tabela, .tabela tr, .tabela td { display: block; }
+    .tabela { background: none; border-radius: 0; overflow: visible; }
+    .tabela thead { display: none; }
+    .tabela tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
+    .tabela tr { background: var(--papel); border-radius: var(--raio); padding: 1rem; display: flex; flex-direction: column; }
+    .tabela td { border: 0; padding: .2rem 0; }
+    .tabela td:not(:first-child):not(.acoes) { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: .5rem; }
+    .tabela td:not(:first-child):not(.acoes)::before { content: attr(data-rotulo); color: var(--tinta-suave); }
+    .tabela td:first-child { font-size: 1.1rem; font-weight: 600; padding-bottom: .4rem; }
+    /* E-mail, link e mensagem usam a largura toda, com o nome da coluna em cima. */
+    .tabela td.longo:not(:first-child) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .tabela td:first-child small { font-weight: 400; }
+    .tabela .status { justify-self: start; }
+    .tabela .acoes { margin-top: auto; }
+    .tabela .acoes > a, .tabela .acoes .link { display: inline-block; padding: .65rem 0; }
+    .tabela .decisao .botao { padding-block: .65rem; }
+    .tabela .decisao input { flex: 1; max-width: none; }
+}
+
 @media (max-width: 760px) {
     .detalhe { grid-template-columns: 1fr; gap: 1.5rem; }
-    .tabela { display: block; overflow-x: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

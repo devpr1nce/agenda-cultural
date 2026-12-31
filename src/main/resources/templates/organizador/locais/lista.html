@@ -15,11 +15,11 @@
         <thead><tr><th>Nome</th><th>Bairro</th><th>Situação</th><th>Ações</th></tr></thead>
         <tbody>
         <tr th:each="l : ${locais}">
-            <td th:text="${l.nome}">Bar X</td>
-            <td th:text="${l.bairro.nome}">Centro</td>
-            <td><span class="status" th:classappend="${l.ativo} ? 'publicado' : 'cancelado'"
+            <td data-rotulo="Nome" th:text="${l.nome}">Bar X</td>
+            <td data-rotulo="Bairro" th:text="${l.bairro.nome}">Centro</td>
+            <td data-rotulo="Situação"><span class="status" th:classappend="${l.ativo} ? 'publicado' : 'cancelado'"
                       th:text="${l.ativo} ? 'Ativo' : 'Desativado'"></span></td>
-            <td class="acoes">
+            <td data-rotulo="Ações" class="acoes">
                 <a th:href="@{/organizador/locais/{id}/editar(id=${l.id})}">Editar</a>
                 <a th:if="${l.ativo}" th:href="@{/locais/{slug}(slug=${l.slug})}">Ver</a>
                 <form class="inline" method="post" th:action="@{/organizador/locais/{id}/ativo(id=${l.id})}">

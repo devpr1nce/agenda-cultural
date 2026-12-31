@@ -22,13 +22,13 @@
             </thead>
             <tbody>
             <tr th:each="s : ${series}">
-                <td th:text="${s.titulo}">Forró</td>
-                <td th:text="${s.local.nome}">Bar X</td>
-                <td th:text="${s.repeticao}">Semanal, quinta-feira às 20:00</td>
-                <td th:text="${#temporals.format(s.dataLimite, 'dd/MM/yyyy')}"></td>
-                <td><span class="status" th:classappend="${s.publicada} ? 'publicado'"
+                <td data-rotulo="Evento" th:text="${s.titulo}">Forró</td>
+                <td data-rotulo="Local" th:text="${s.local.nome}">Bar X</td>
+                <td data-rotulo="Repetição" th:text="${s.repeticao}">Semanal, quinta-feira às 20:00</td>
+                <td data-rotulo="Até" th:text="${#temporals.format(s.dataLimite, 'dd/MM/yyyy')}"></td>
+                <td data-rotulo="Status"><span class="status" th:classappend="${s.publicada} ? 'publicado'"
                           th:text="${s.status.descricao}">Rascunho</span></td>
-                <td class="acoes">
+                <td data-rotulo="Ações" class="acoes">
                     <form th:if="${s.rascunho}" class="inline" method="post"
                           th:action="@{/organizador/series/{id}/publicar(id=${s.id})}">
                         <button type="submit" class="link">Publicar série</button>
@@ -54,15 +54,15 @@
         </thead>
         <tbody>
         <tr th:each="e : ${eventos}">
-            <td>
+            <td data-rotulo="Evento">
                 <span th:text="${e.titulo}">Show</span>
                 <small class="muted" th:if="${e.serie != null}">(série)</small>
             </td>
-            <td th:text="${e.local.nome}">Bar X</td>
-            <td th:text="${@formatadorDatas.formatar(e.inicio)}"></td>
-            <td><span class="status" th:classappend="${#strings.toLowerCase(e.status.name())}"
+            <td data-rotulo="Local" th:text="${e.local.nome}">Bar X</td>
+            <td data-rotulo="Início" th:text="${@formatadorDatas.formatar(e.inicio)}"></td>
+            <td data-rotulo="Status"><span class="status" th:classappend="${#strings.toLowerCase(e.status.name())}"
                       th:text="${e.status.descricao}">Rascunho</span></td>
-            <td class="acoes">
+            <td data-rotulo="Ações" class="acoes">
                 <a th:if="${e.editavel}" th:href="@{/organizador/eventos/{id}/editar(id=${e.id})}">Editar</a>
                 <a th:if="${e.status.name() != 'RASCUNHO'}" th:href="@{/eventos/{slug}(slug=${e.slug})}">Ver</a>
                 <form th:if="${e.rascunho and (e.serie == null or e.serie.publicada)}" class="inline" method="post"

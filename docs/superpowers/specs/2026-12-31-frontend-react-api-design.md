@@ -1,14 +1,12 @@
 # Front-end em React e API REST
 
-**Situação:** aguardando aprovação. Nada foi programado ainda.
+**Situação:** aprovado em 31/12/2026. Etapa 0 em andamento.
 
 **Objetivo:** ter telas interativas, com um carrossel de eventos no estilo dos serviços de streaming, alimentadas por uma API REST. Quem visita deve descobrir eventos sem precisar saber o que procurar.
 
 **Protótipo visual:** [Agenda com carrossel](https://claude.ai/artifact/9phEiNKFMrvCD2ADZwFvoh) (link privado do dono do projeto).
 
-## Decisões para você conferir
-
-As duas primeiras são suas. As outras são propostas minhas, e você pode mudar qualquer uma.
+## Decisões aprovadas
 
 1. Front-end separado, com API REST.
 2. O carrossel fica à direita na abertura, no lugar dos bonecos.
@@ -127,7 +125,7 @@ Tudo em `/api/v1`, com nomes em português, como no resto do projeto.
 O que muda no código atual:
 
 - **Rotas `/api` sem login respondem 401 em JSON.** Hoje toda rota protegida redireciona para `/login`. O filtro que encerra sessões de contas alteradas segue a mesma regra.
-- **O limite de tentativas passa a valer para `POST /sessao` e `POST /contas`.** Hoje ele olha só `/login` e `/registro`. As duas portas somam no mesmo contador enquanto existirem, para uma não servir de atalho para a outra.
+- **O limite de tentativas passa a valer para `POST /sessao` e `POST /contas`.** Hoje ele olha só `/login` e `/registro`. As duas portas somam no mesmo contador enquanto existirem, para uma não servir de atalho para a outra. **Pronto quando** um teste alterna tentativas entre a tela antiga e a API e a sexta recebe 429.
 - **A sessão troca de identificador ao entrar**, como o login atual já faz.
 - **O token CSRF só é pedido antes da primeira escrita**, para não criar sessão a cada visitante, e de novo depois do login.
 - **A política de conteúdo (CSP) não é afrouxada.** O Vite fica configurado para não embutir imagens no código, porque a política as bloquearia.
@@ -140,7 +138,9 @@ JWT foi descartado: guardado no navegador, pode ser roubado por script, e desati
 
 O Spring Boot entrega a página do React já com título, descrição e imagem do evento no cabeçalho, para a prévia aparecer no WhatsApp e no Google. O texto é escapado, e evento não visível responde 404. Os endereços atuais (`/eventos/{slug}`, `/locais/{slug}`) não mudam.
 
-**Limite:** o WhatsApp não mostra prévia de imagens SVG, formato das ilustrações atuais. Para elas, a prévia usa uma imagem PNG padrão do site.
+O WhatsApp não mostra prévia de imagens SVG, formato das ilustrações atuais. Por isso, cada ilustração ganha uma versão PNG de 1200 x 630, usada só na prévia. Um evento sem imagem usa a do site.
+
+**Pronto quando** um teste garante que toda ilustração tem o seu PNG e que o cabeçalho da página do evento aponta para ele.
 
 ## Página inicial
 
@@ -196,8 +196,8 @@ Cada etapa é um ou mais PRs e termina com o site funcionando.
 |---|---|---|
 | 0 | Tabelas legíveis no celular, nas telas atuais | Nenhuma palavra quebra no meio e as ações ficam visíveis |
 | 1 | API pública e documentação OpenAPI | Devolve os mesmos eventos que as telas atuais, com os mesmos filtros |
-| 2 | Base do React, design system, página inicial, evento e locais | Substitui as telas públicas, e a prévia de link funciona |
-| 3 | Login, cadastro, pedido e área do organizador | Todo o caminho, do cadastro ao evento publicado, funciona em React |
+| 2 | Base do React, design system, página inicial, evento e locais | Substitui as telas públicas, e o link de cada evento mostra a própria ilustração na prévia |
+| 3 | Login, cadastro, pedido e área do organizador | Todo o caminho, do cadastro ao evento publicado, funciona em React, com o limite de tentativas na API |
 | 4 | Administração, destaques escolhidos e remoção do Thymeleaf | Não resta tela antiga |
 
 Até a etapa 4 convivem telas novas e antigas, com o mesmo endereço, a mesma sessão e o mesmo visual de menu. Passar de uma para outra recarrega a página.

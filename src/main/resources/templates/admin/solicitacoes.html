@@ -15,12 +15,12 @@
         <thead><tr><th>Quem pediu</th><th>Estabelecimento</th><th>Contato</th><th>Mensagem</th><th>Decisão</th></tr></thead>
         <tbody>
         <tr th:each="s : ${solicitacoes}">
-            <td><span th:text="${s.usuario.nome}">Ana</span><br><small class="muted" th:text="${s.usuario.email}"></small><br>
+            <td data-rotulo="Quem pediu"><span th:text="${s.usuario.nome}">Ana</span><br><small class="muted" th:text="${s.usuario.email}"></small><br>
                 <small class="muted" th:text="${@formatadorDatas.formatar(s.criadoEm)}"></small></td>
-            <td th:text="${s.estabelecimento}">Bar X</td>
-            <td th:text="${s.contato}">@barx</td>
-            <td th:text="${s.mensagem}"></td>
-            <td>
+            <td data-rotulo="Estabelecimento" th:text="${s.estabelecimento}">Bar X</td>
+            <td data-rotulo="Contato" class="longo" th:text="${s.contato}">@barx</td>
+            <td data-rotulo="Mensagem" class="longo" th:text="${s.mensagem}"></td>
+            <td data-rotulo="Decisão" class="acoes">
                 <form class="decisao" method="post" th:action="@{/admin/solicitacoes/{id}/aprovar(id=${s.id})}">
                     <button type="submit" class="botao botao-pequeno">Aprovar</button>
                 </form>

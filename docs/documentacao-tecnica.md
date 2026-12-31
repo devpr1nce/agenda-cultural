@@ -114,6 +114,7 @@ Sem o perfil `dev`, valem as regras de produção:
 - `DB_URL`, `DB_USER` e `DB_PASSWORD` são obrigatórias. A aplicação não sobe se faltar alguma ou se a senha for a de exemplo. Os padrões da tabela acima só valem no perfil `dev` e no compose de desenvolvimento.
 - O cookie de sessão só trafega por HTTPS. Sem HTTPS, o login não funciona.
 - A política de conteúdo (CSP) bloqueia scripts e estilos escritos dentro do HTML. Coloque-os em `static/js` e `static/css`.
+- Em telas de até 1100 px, cada linha de `.tabela` vira um cartão. Todo `<td>` precisa de `data-rotulo` com o nome da coluna.
 
 Proteção de contas:
 
@@ -182,7 +183,7 @@ O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor
 ./mvnw verify
 ```
 
-São 157 testes: 99 unitários e 58 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 158 testes: 100 unitários e 58 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
