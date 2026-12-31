@@ -17,3 +17,10 @@ jobs:
           cache: maven
       # O runner do GitHub tem Docker, então os testes com Testcontainers rodam aqui
       - run: ./mvnw -B verify
+
+  # Perde dados de propósito e recupera pelo backup
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/testar-backup.sh
