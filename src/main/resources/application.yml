@@ -1,10 +1,12 @@
+# Estes valores são os de produção. O que facilita o desenvolvimento fica em application-dev.yml.
 spring:
   application:
     name: agenda-cultural
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/agenda}
-    username: ${DB_USER:agenda}
-    password: ${DB_PASSWORD:agenda}
+    # Sem valor padrão: a classe ConexaoObrigatoria impede a aplicação de subir se faltar algum.
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   jpa:
     # Quem cria as tabelas é o Flyway. O Hibernate só confere se as entidades batem com o banco.
     hibernate:
@@ -22,10 +24,16 @@ spring:
       # Sem limite, uma API externa lenta prenderia a aplicação.
       connect-timeout: 5s
       read-timeout: 30s
-  thymeleaf:
-    cache: false
 
 server:
+  # Atrás de um proxy HTTPS, lê os cabeçalhos X-Forwarded-*. O modo native só confia em proxies de rede interna.
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        secure: true
+        http-only: true
+        same-site: lax
   error:
     whitelabel:
       enabled: false

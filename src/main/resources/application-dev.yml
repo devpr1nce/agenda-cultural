@@ -1,5 +1,20 @@
 # Perfil de desenvolvimento: cria usuários e eventos de demonstração.
 # Nunca use estas senhas em produção.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/agenda}
+    username: ${DB_USER:agenda}
+    password: ${DB_PASSWORD:agenda}
+  thymeleaf:
+    cache: false
+
+server:
+  servlet:
+    session:
+      cookie:
+        # Em http://localhost não há HTTPS, e o navegador poderia recusar o cookie.
+        secure: false
+
 app:
   dev:
     criar-usuarios-demo: true

@@ -1,0 +1,6 @@
+# O Testcontainers substitui estes valores. Eles só existem porque, fora do perfil dev, a conexão é obrigatória.
+spring:
+  datasource:
+    url: jdbc:postgresql://definido-pelo-testcontainers/teste
+    username: teste
+    password: teste

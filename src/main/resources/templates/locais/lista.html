@@ -7,7 +7,7 @@
     <div class="titulo-acoes">
         <h1>Locais</h1>
         <form th:action="@{/locais}" method="get">
-            <select name="bairroId" onchange="this.form.submit()" aria-label="Bairro">
+            <select name="bairroId" data-envia aria-label="Bairro">
                 <option value="">Todos os bairros</option>
                 <option th:each="b : ${bairros}" th:value="${b.id}" th:text="${b.nome}"
                         th:selected="${b.id == bairroId}"></option>
