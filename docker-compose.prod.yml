@@ -31,6 +31,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-agenda}
       DB_USER: ${DB_USER:-agenda}
       DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       IBGE_IMPORTAR: ${IBGE_IMPORTAR:-}
 
   caddy:

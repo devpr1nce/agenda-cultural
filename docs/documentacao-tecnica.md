@@ -55,7 +55,7 @@ docker compose down -v   # para tudo e apaga os dados do banco
 
 Eles são criados ao iniciar no perfil `dev`, que o docker compose e o `./mvnw spring-boot:run` já ativam. Servem só para uso local: em produção, não ative esse perfil. Fora desses dois casos, vale a configuração de [produção](#produção), que não cria nenhum usuário.
 
-Quem se cadastra pela tela recebe o papel USUARIO, que ainda não dá acesso à área do organizador.
+Quem se cadastra pela tela recebe o papel USUARIO, que não dá acesso à área do organizador. Em **Quero divulgar eventos**, a pessoa envia um pedido, e um admin aprova ou recusa em **Administração**.
 
 ## Eventos de demonstração
 
@@ -87,6 +87,7 @@ As regras completas estão em [Eventos recorrentes](decisoes/eventos-recorrentes
 | `DB_PASSWORD` | Senha do banco | `agenda` |
 | `DB_URL` | Endereço JDBC, ao rodar sem o compose | `jdbc:postgresql://localhost:5432/agenda` |
 | `IBGE_IMPORTAR` | Códigos IBGE das cidades cujos bairros serão importados ao iniciar, separados por vírgula | vazio |
+| `ADMIN_EMAIL` | E-mail de uma conta já cadastrada, que vira o primeiro admin ao iniciar | vazio |
 | `SENHA_DEMO` | Senha dos usuários de demonstração, ao rodar sem o compose | `senha123` |
 | `SPRING_PROFILES_ACTIVE` | Perfil do Spring, ao rodar pela IDE ou pelo `.jar`. No `spring-boot:run`, use `-Dspring-boot.run.profiles` | nenhum |
 
@@ -119,7 +120,7 @@ Proteção de contas:
 - **Login:** até 5 tentativas por conta e endereço, e 30 por endereço, a cada 15 minutos.
 - **Cadastro:** até 20 envios por endereço a cada hora.
 - Acima do limite, a resposta é o erro 429. Reiniciar a aplicação zera a contagem.
-- Desativar uma conta ou mudar o papel dela no banco encerra as sessões abertas no próximo acesso.
+- Desativar uma conta ou mudar o papel dela encerra as sessões abertas no próximo acesso. Os locais e eventos dela continuam no ar.
 
 ### Em um servidor próprio (VPS)
 
@@ -134,6 +135,14 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 O Caddy obtém e renova o certificado HTTPS sozinho. Só ele fica exposto na internet.
 
+### Primeiro admin
+
+1. Cadastre-se pelo site.
+2. Defina `ADMIN_EMAIL` com o e-mail dessa conta e suba de novo. O log confirma a promoção.
+3. Entre na conta e abra **Administração**.
+
+A variável só tem efeito enquanto não existir nenhum admin. Cadastre-se antes de divulgar o endereço: o site não confirma e-mails, então outra pessoa poderia criar uma conta com o seu.
+
 ### Em outra hospedagem
 
 Defina as três variáveis do banco e use o `Dockerfile`. O proxy da hospedagem precisa enviar `X-Forwarded-Proto` e alcançar a aplicação por um IP de rede interna. Se o HTTPS não usar a porta 443, ele também precisa enviar `X-Forwarded-Port`.
@@ -142,7 +151,7 @@ O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor
 
 ### Ainda falta antes de abrir ao público
 
-- Criar o primeiro admin e aprovar organizadores pelo sistema.
+- Trocar o texto do rodapé, que apresenta os locais e eventos como fictícios.
 - Fazer backup do banco (volume `pgdata`).
 
 ## Testes
@@ -151,7 +160,7 @@ O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor
 ./mvnw verify
 ```
 
-São 144 testes: 99 unitários e 45 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 155 testes: 99 unitários e 56 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -172,7 +181,8 @@ São 144 testes: 99 unitários e 45 de integração. Dos unitários, 46 são var
 br.com.agendacultural
 ├── config/      segurança, fuso horário, relógio, dados de demonstração
 ├── shared/      exceções e utilitários (slug)
-├── usuario/     cadastro, login e usuário logado
+├── usuario/     cadastro, login, pedidos de organizador e administração
+├── auditoria/   registro de quem fez cada ação administrativa
 ├── catalogo/    cidades, bairros (com importador do IBGE) e categorias
 ├── local/       CRUD de locais (público + área do organizador)
 └── evento/      CRUD de eventos, séries recorrentes, filtros da agenda e ciclo de status
@@ -180,7 +190,7 @@ br.com.agendacultural
 
 As ilustrações em `static/img` foram feitas para este projeto. As fontes em `static/fonts` usam a licença SIL OFL 1.1.
 
-As migrations ficam em `src/main/resources/db/migration`. Elas já criam as tabelas de favoritos, seguidores e auditoria, que ainda não têm tela nem regra na aplicação.
+As migrations ficam em `src/main/resources/db/migration`. Elas já criam as tabelas de favoritos e seguidores, que ainda não têm tela nem regra na aplicação.
 
 ## Decisões de arquitetura
 
@@ -208,6 +218,8 @@ Toda decisão tem um ganho e um custo.
 | **CSP sem código embutido no HTML** | Um script injetado em uma página não executa. | Todo JavaScript precisa ficar em arquivo próprio. |
 | **Limite de login por conta e endereço**, e não só por conta | Ninguém tranca a conta de outra pessoa errando a senha dela. | Um ataque vindo de muitos endereços ao mesmo tempo é só freado. |
 | **Sessão comparada com o banco a cada página** | Desativar uma conta ou mudar o papel vale na hora. | Uma consulta a mais, por chave primária, em cada página de quem está logado. |
+| **Primeiro admin por variável de ambiente**, a partir de uma conta já cadastrada | Não existe senha padrão de admin em produção. | Exige reiniciar a aplicação uma vez. |
+| **Ações do admin ficam na tabela `auditoria`** | Dá para saber quem aprovou um pedido ou desativou uma conta. | Ainda não há tela: a consulta é feita no banco. |
 
 ## Roadmap
 
@@ -224,4 +236,4 @@ Toda decisão tem um ganho e um custo.
 - [x] Limite de tentativas de login e fim da sessão de contas desativadas
 - [ ] Deploy público
 - [ ] Favoritos e seguir locais
-- [ ] Solicitação de perfil organizador e moderação pelo admin
+- [x] Solicitação de perfil organizador e gestão de contas pelo admin

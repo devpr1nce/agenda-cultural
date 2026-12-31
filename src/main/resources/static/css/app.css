@@ -162,6 +162,10 @@ label.check { flex-direction: row !important; display: flex; align-items: center
 .tabela th, .tabela td { text-align: left; padding: .8rem 1rem; border-bottom: 1px solid var(--linha); }
 .tabela th { color: var(--tinta-suave); font-size: .9rem; font-weight: 600; }
 .acoes a, .acoes form { margin-right: .8rem; }
+.decisao { display: flex; align-items: center; gap: .6rem; margin: .3rem 0; }
+.decisao input { max-width: 14rem; }
+.busca-painel { max-width: 32rem; margin-bottom: 1.2rem; }
+.tabela td { overflow-wrap: anywhere; }
 .status { font-size: .85rem; font-weight: 600; padding: .15rem .6rem; border-radius: 6px; background: #e4e6f0; white-space: nowrap; }
 .status.publicado { background: #d3f3e7; color: var(--sucesso); }
 .status.cancelado { background: #ffe1db; color: var(--erro); }

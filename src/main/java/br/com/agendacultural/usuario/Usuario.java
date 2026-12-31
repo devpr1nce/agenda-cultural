@@ -2,6 +2,7 @@ package br.com.agendacultural.usuario;
 
 import java.time.Instant;
 
+import br.com.agendacultural.shared.RegraNegocioException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -48,6 +49,26 @@ public class Usuario {
         this.email = email.toLowerCase();
         this.senhaHash = senhaHash;
         this.papel = papel;
+    }
+
+    void virarOrganizador() {
+        this.papel = Papel.ORGANIZADOR;
+    }
+
+    void virarAdmin() {
+        this.papel = Papel.ADMIN;
+    }
+
+    /** Admin não se desativa pela tela: um engano deixaria o sistema sem ninguém para desfazer. */
+    void desativar() {
+        if (papel == Papel.ADMIN) {
+            throw new RegraNegocioException("Uma conta de administrador não pode ser desativada");
+        }
+        this.ativo = false;
+    }
+
+    void reativar() {
+        this.ativo = true;
     }
 
     public Long getId() { return id; }

@@ -3,14 +3,11 @@ package br.com.agendacultural.evento;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.EnumSet;
-import java.util.Locale;
 
-import java.text.Normalizer;
 
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Join;
 import br.com.agendacultural.local.Local;
+import br.com.agendacultural.shared.BuscaTexto;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
@@ -61,21 +58,10 @@ final class EventoSpecs {
                 cb.lessThanOrEqualTo(root.get("precoMinimo"), max));
     }
 
-    /**
-     * Busca no título e no nome do local, sem diferenciar maiúsculas nem acentos.
-     * unaccent() é uma função do PostgreSQL (migration V6).
-     */
+    /** Busca no título e no nome do local. */
     static Specification<Evento> contendoTexto(String texto) {
-        String semAcento = Normalizer.normalize(texto.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "");
-        // Escapa % e _ para o usuário não montar padrões de LIKE
-        String padrao = "%" + semAcento.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         return (root, query, cb) -> cb.or(
-                cb.like(semAcento(cb, root.get("titulo")), padrao, '\\'),
-                cb.like(semAcento(cb, root.get("local").get("nome")), padrao, '\\'));
-    }
-
-    private static Expression<String> semAcento(CriteriaBuilder cb, Expression<String> campo) {
-        return cb.function("unaccent", String.class, cb.lower(campo));
+                BuscaTexto.contem(cb, root.get("titulo"), texto),
+                BuscaTexto.contem(cb, root.get("local").get("nome"), texto));
     }
 }

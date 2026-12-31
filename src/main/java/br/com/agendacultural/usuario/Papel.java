@@ -1,5 +1,15 @@
 package br.com.agendacultural.usuario;
 
 public enum Papel {
-    USUARIO, ORGANIZADOR, ADMIN
+    USUARIO("Usuário"),
+    ORGANIZADOR("Organizador"),
+    ADMIN("Administrador");
+
+    private final String descricao;
+
+    Papel(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public String getDescricao() { return descricao; }
 }

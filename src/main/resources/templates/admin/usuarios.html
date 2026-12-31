@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Contas')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="titulo-acoes">
+        <h1>Contas</h1>
+        <a th:href="@{/admin/solicitacoes}">Ver pedidos de organizador</a>
+    </div>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <form th:action="@{/admin/usuarios}" method="get" class="busca busca-painel">
+        <input type="search" name="q" th:value="${q}" placeholder="Busque por nome ou e-mail" aria-label="Buscar conta por nome ou e-mail">
+        <button type="submit" class="botao">Buscar</button>
+    </form>
+
+    <p class="vazio" th:if="${pagina.empty}">Nenhuma conta encontrada.</p>
+    <table class="tabela" th:unless="${pagina.empty}">
+        <thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Situação</th><th>Ações</th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${pagina.content}">
+            <td th:text="${u.nome}">Ana</td>
+            <td th:text="${u.email}">ana@exemplo.com</td>
+            <td th:text="${u.papel.descricao}">Usuário</td>
+            <td><span class="status" th:classappend="${u.ativo} ? 'publicado' : 'cancelado'"
+                      th:text="${u.ativo} ? 'Ativa' : 'Desativada'"></span></td>
+            <td class="acoes">
+                <form class="inline" method="post" th:if="${u.ativo and u.papel.name() != 'ADMIN'}"
+                      th:action="@{/admin/usuarios/{id}/desativar(id=${u.id})}">
+                    <button type="submit" class="link perigo">Desativar</button>
+                </form>
+                <form class="inline" method="post" th:unless="${u.ativo}"
+                      th:action="@{/admin/usuarios/{id}/reativar(id=${u.id})}">
+                    <button type="submit" class="link">Reativar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav class="paginacao" th:if="${pagina.totalPages > 1}">
+        <a th:if="${pagina.hasPrevious()}" th:href="@{/admin/usuarios(q=${q}, pagina=${pagina.number - 1})}">‹ Anterior</a>
+        <span th:text="|Página ${pagina.number + 1} de ${pagina.totalPages}|"></span>
+        <a th:if="${pagina.hasNext()}" th:href="@{/admin/usuarios(q=${q}, pagina=${pagina.number + 1})}">Próxima ›</a>
+    </nav>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

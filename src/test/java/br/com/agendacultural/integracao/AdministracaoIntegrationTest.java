@@ -1,0 +1,226 @@
+package br.com.agendacultural.integracao;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+import br.com.agendacultural.shared.RegraNegocioException;
+import br.com.agendacultural.usuario.Papel;
+import br.com.agendacultural.usuario.SolicitacaoForm;
+import br.com.agendacultural.usuario.SolicitacaoService;
+import br.com.agendacultural.usuario.Usuario;
+import br.com.agendacultural.usuario.UsuarioLogado;
+import br.com.agendacultural.usuario.UsuarioRepository;
+import br.com.agendacultural.usuario.UsuarioService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+/** Pedido de organizador, decisão do admin e gestão de contas. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Testcontainers(disabledWithoutDocker = true)
+class AdministracaoIntegrationTest {
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired UsuarioRepository usuarios;
+    @Autowired UsuarioService usuarioService;
+    @Autowired SolicitacaoService solicitacoes;
+
+    UsuarioLogado admin;
+    UsuarioLogado ana;
+
+    @BeforeEach
+    void preparar() {
+        jdbc.update("DELETE FROM auditoria");
+        jdbc.update("DELETE FROM solicitacao_organizador");
+        jdbc.update("DELETE FROM usuario");
+        admin = criar("Admin", "admin@teste.com", Papel.ADMIN);
+        ana = criar("Ana Júlia", "ana@teste.com", Papel.USUARIO);
+    }
+
+    @Test
+    void pedidoAprovadoLiberaAAreaDoOrganizador() throws Exception {
+        mvc.perform(get("/organizador/eventos").with(user(ana))).andExpect(status().isForbidden());
+        pedir().andExpect(flash().attribute("sucesso", "Pedido enviado."));
+        mvc.perform(get("/conta/organizador").with(user(ana))).andExpect(content().string(containsString("está em análise")));
+        mvc.perform(get("/admin/solicitacoes").with(user(admin)))
+                .andExpect(content().string(containsString("Bar da Ana"))).andExpect(content().string(containsString("@bardaana")));
+
+        decidir("aprovar").andExpect(flash().attribute("sucesso", "Pedido aprovado."));
+
+        // A sessão antiga cai, e no login seguinte a área já abre.
+        mvc.perform(get("/conta/organizador").with(user(ana))).andExpect(redirectedUrl("/login?encerrada"));
+        ana = UsuarioLogado.de(usuarios.findById(ana.id()).orElseThrow());
+        mvc.perform(get("/organizador/eventos").with(user(ana))).andExpect(status().isOk());
+        assertThat(jdbc.queryForMap("SELECT usuario_id, acao, entidade_id FROM auditoria"))
+                .containsEntry("usuario_id", admin.id()).containsEntry("acao", "APROVAR_ORGANIZADOR")
+                .containsEntry("entidade_id", idDoPedido());
+    }
+
+    @Test
+    void pedidoRecusadoMostraOMotivoEPermiteOutro() throws Exception {
+        pedir();
+        mvc.perform(post("/admin/solicitacoes/" + idDoPedido() + "/rejeitar").with(user(admin)).with(csrf())
+                .param("motivo", "Não achamos o perfil")).andExpect(flash().attribute("sucesso", "Pedido recusado."));
+
+        mvc.perform(get("/conta/organizador").with(user(ana)))
+                .andExpect(content().string(containsString("Não achamos o perfil")))
+                .andExpect(content().string(containsString("Enviar pedido")));
+        pedir().andExpect(flash().attribute("sucesso", "Pedido enviado."));
+        assertThat(papelDaAna()).isEqualTo("USUARIO");
+    }
+
+    @Test
+    void pedidoJaAnalisadoNaoMudaDeNovo() throws Exception {
+        pedir();
+        decidir("rejeitar");
+        decidir("aprovar").andExpect(flash().attribute("erro", "Este pedido já foi analisado"));
+        assertThat(papelDaAna()).isEqualTo("USUARIO");
+    }
+
+    @Test
+    void doisEnviosAoMesmoTempoViramUmPedido() throws Exception {
+        SolicitacaoForm form = new SolicitacaoForm();
+        form.setEstabelecimento("Bar");
+        form.setContato("@bar");
+        Callable<Boolean> envio = () -> {
+            try {
+                solicitacoes.solicitar(form, ana);
+                return true;
+            } catch (RegraNegocioException e) {
+                return false;
+            }
+        };
+        try (var executor = Executors.newFixedThreadPool(8)) {
+            int aceitos = 0;
+            for (Future<Boolean> f : executor.invokeAll(List.of(envio, envio, envio, envio, envio, envio, envio, envio))) {
+                aceitos += f.get() ? 1 : 0;
+            }
+            assertThat(aceitos).isOne();
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM solicitacao_organizador", Integer.class)).isOne();
+    }
+
+    @Test
+    void pedidoSemContatoVoltaAoFormulario() throws Exception {
+        mvc.perform(post("/conta/organizador").with(user(ana)).with(csrf()).param("estabelecimento", "Bar"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Informe um site, Instagram ou telefone")));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Papel.class, names = {"USUARIO", "ORGANIZADOR"})
+    void soAdminAdministra(Papel papel) throws Exception {
+        UsuarioLogado intruso = criar("Intruso", "intruso@teste.com", papel);
+        pedir();
+        mvc.perform(get("/admin/solicitacoes").with(user(intruso))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/usuarios").with(user(intruso))).andExpect(status().isForbidden());
+        mvc.perform(post("/admin/solicitacoes/" + idDoPedido() + "/aprovar").with(user(intruso)).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/usuarios/" + ana.id() + "/desativar").with(user(intruso)).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/admin/usuarios")).andExpect(redirectedUrlPattern("**/login"));
+        assertThat(papelDaAna()).isEqualTo("USUARIO");
+    }
+
+    @Test
+    void adminDesativaEReativaContas() throws Exception {
+        mvc.perform(post("/admin/usuarios/" + ana.id() + "/desativar").with(user(admin)).with(csrf()));
+        assertThat(ativo(ana)).isFalse();
+        mvc.perform(post("/admin/usuarios/" + ana.id() + "/reativar").with(user(admin)).with(csrf()));
+        assertThat(ativo(ana)).isTrue();
+
+        mvc.perform(post("/admin/usuarios/" + admin.id() + "/desativar").with(user(admin)).with(csrf()))
+                .andExpect(flash().attribute("erro", "Uma conta de administrador não pode ser desativada"));
+        assertThat(ativo(admin)).isTrue();
+    }
+
+    @Test
+    void contaDesativadaNaoPodeSerAprovada() throws Exception {
+        pedir();
+        usuarioService.desativar(ana.id(), admin);
+        decidir("aprovar").andExpect(flash().attribute("erro", "A conta de quem pediu está desativada"));
+        assertThat(papelDaAna()).isEqualTo("USUARIO");
+    }
+
+    @Test
+    void buscaContasPorNomeSemAcentoEPorEmail() throws Exception {
+        criar("Bruno", "bruno@teste.com", Papel.USUARIO);
+        for (String q : List.of("julia", "ANA@")) {
+            mvc.perform(get("/admin/usuarios").param("q", q).with(user(admin)))
+                    .andExpect(content().string(containsString("ana@teste.com")))
+                    .andExpect(content().string(not(containsString("bruno@teste.com"))));
+        }
+        mvc.perform(get("/admin/usuarios").param("q", "%").param("pagina", "2147483647").with(user(admin)))
+                .andExpect(content().string(containsString("Nenhuma conta encontrada")));
+    }
+
+    @Test
+    void promoveOPrimeiroAdminESoOPrimeiro() {
+        usuarioService.promoverPrimeiroAdmin("ana@teste.com");
+        assertThat(papelDaAna()).isEqualTo("USUARIO"); // já existe um admin
+
+        jdbc.update("DELETE FROM usuario WHERE papel = 'ADMIN'");
+        usuarioService.promoverPrimeiroAdmin("ninguem@teste.com"); // só avisa no log
+        usuarioService.promoverPrimeiroAdmin("ANA@teste.com");
+        assertThat(papelDaAna()).isEqualTo("ADMIN");
+    }
+
+    private UsuarioLogado criar(String nome, String email, Papel papel) {
+        return UsuarioLogado.de(usuarios.save(new Usuario(nome, email, "x", papel)));
+    }
+
+    private ResultActions pedir() throws Exception {
+        return mvc.perform(post("/conta/organizador").with(user(ana)).with(csrf())
+                .param("estabelecimento", "Bar da Ana").param("contato", "@bardaana"));
+    }
+
+    private ResultActions decidir(String acao) throws Exception {
+        return mvc.perform(post("/admin/solicitacoes/" + idDoPedido() + "/" + acao).with(user(admin)).with(csrf()));
+    }
+
+    private Long idDoPedido() {
+        return jdbc.queryForObject("SELECT max(id) FROM solicitacao_organizador", Long.class);
+    }
+
+    private String papelDaAna() {
+        return jdbc.queryForObject("SELECT papel FROM usuario WHERE id = ?", String.class, ana.id());
+    }
+
+    private boolean ativo(UsuarioLogado u) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT ativo FROM usuario WHERE id = ?", Boolean.class, u.id()));
+    }
+}

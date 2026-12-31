@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Divulgar eventos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container estreito">
+    <h1>Divulgar eventos</h1>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <p class="alerta" th:if="${solicitacao != null and solicitacao.status.name() == 'PENDENTE'}">
+        O pedido de <strong th:text="${solicitacao.estabelecimento}">Bar X</strong> está em análise.
+        Quando for aprovado, entre de novo na sua conta para cadastrar locais e eventos.
+    </p>
+
+    <th:block th:unless="${solicitacao != null and solicitacao.status.name() == 'PENDENTE'}">
+        <p class="alerta erro" th:if="${solicitacao != null and solicitacao.status.name() == 'REJEITADA'}">
+            Seu último pedido não foi aprovado.
+            <span th:if="${solicitacao.motivoRejeicao}" th:text="|Motivo: ${solicitacao.motivoRejeicao}|"></span>
+            Você pode enviar outro.
+        </p>
+        <p>Conte quem você representa. Depois da aprovação, você poderá cadastrar locais e publicar eventos.</p>
+        <form th:action="@{/conta/organizador}" th:object="${form}" method="post" class="formulario" novalidate>
+            <label>Estabelecimento ou projeto
+                <input type="text" th:field="*{estabelecimento}" th:errorclass="invalido">
+                <small class="erro-campo" th:errors="*{estabelecimento}"></small>
+            </label>
+            <label>Site, Instagram ou telefone
+                <input type="text" th:field="*{contato}" placeholder="@seulocal" th:errorclass="invalido">
+                <small class="erro-campo" th:errors="*{contato}"></small>
+            </label>
+            <label>Que eventos você quer divulgar? (opcional)
+                <textarea th:field="*{mensagem}" rows="4" th:errorclass="invalido"></textarea>
+                <small class="erro-campo" th:errors="*{mensagem}"></small>
+            </label>
+            <button type="submit" class="botao">Enviar pedido</button>
+        </form>
+    </th:block>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

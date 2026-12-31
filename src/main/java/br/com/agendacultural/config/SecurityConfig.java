@@ -36,6 +36,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/eventos/**", "/locais/**",
                         "/login", "/registro", "/css/**", "/js/**", "/fonts/**", "/img/**", "/error").permitAll()
+                .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/organizador/**").hasAnyRole("ORGANIZADOR", "ADMIN")
                 .anyRequest().authenticated())
             .formLogin(form -> form
