@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, type ComponentProps } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ComponentProps } from 'react';
 import { consultas } from '../api/consultas';
 import { PERIODOS, type Filtros } from '../util/filtros';
 import estilo from './BarraDeFiltros.module.css';
@@ -57,6 +57,12 @@ function TextoComEspera({ valor = '', aoParar, ...resto }: TextoProps) {
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
   const enviado = useRef(valor);
 
+  // Durante a espera, outro filtro pode mudar. O aviso precisa usar a versão atual, e não a de quando se digitou.
+  const avisar = useRef(aoParar);
+  useLayoutEffect(() => {
+    avisar.current = aoParar;
+  });
+
   // O valor mudou por fora ("Limpar filtros" ou botão voltar): o campo acompanha.
   useEffect(() => {
     if (valor === enviado.current || !campo.current) return;
@@ -71,7 +77,7 @@ function TextoComEspera({ valor = '', aoParar, ...resto }: TextoProps) {
     clearTimeout(espera.current);
     if (texto === enviado.current) return;
     enviado.current = texto;
-    aoParar(texto);
+    avisar.current(texto);
   }
 
   return (

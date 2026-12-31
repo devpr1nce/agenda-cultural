@@ -60,6 +60,13 @@ test('digitar busca uma vez só, muda o endereço, e limpar volta às fileiras',
   expect(screen.getByRole('heading', { name: 'Entrada gratuita' })).toBeInTheDocument();
 });
 
+test('filtro escolhido logo depois de digitar não se perde', async () => {
+  const { onde } = abrir('/eventos');
+  await userEvent.type(await screen.findByRole('searchbox'), 'forro');
+  await userEvent.click(screen.getByRole('button', { name: 'Hoje' }));
+  await waitFor(() => expect(onde()).toBe('/eventos?q=forro&periodo=HOJE'));
+});
+
 test('filtros se somam, e mudar um deles volta à primeira página', async () => {
   const { onde } = abrir('/eventos?categoriaId=1&pagina=1');
   await userEvent.click(await screen.findByRole('button', { name: 'Hoje' }));
