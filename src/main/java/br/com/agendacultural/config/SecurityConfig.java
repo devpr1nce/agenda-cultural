@@ -1,11 +1,17 @@
 package br.com.agendacultural.config;
 
+import br.com.agendacultural.usuario.ContaAtualizadaFilter;
+import br.com.agendacultural.usuario.LimiteTentativas;
+import br.com.agendacultural.usuario.LimiteTentativasFilter;
+import br.com.agendacultural.usuario.UsuarioRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
@@ -25,7 +31,7 @@ public class SecurityConfig {
             "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'");
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, LimiteTentativas limite, UsuarioRepository usuarios) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/eventos/**", "/locais/**",
@@ -37,6 +43,9 @@ public class SecurityConfig {
                 .usernameParameter("email")
                 .defaultSuccessUrl("/eventos", false)
                 .permitAll())
+            // Não são @Component: o Spring Boot os registraria uma segunda vez, fora desta cadeia.
+            .addFilterBefore(new LimiteTentativasFilter(limite), UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(new ContaAtualizadaFilter(usuarios), AuthorizationFilter.class)
             .headers(headers -> headers
                 .contentSecurityPolicy(csp -> csp.policyDirectives(POLITICA_DE_CONTEUDO))
                 .referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))

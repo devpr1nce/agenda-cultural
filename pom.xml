@@ -67,6 +67,12 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
+        <!-- Contadores em memória, com prazo, do limite de tentativas de login -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
         <!-- Desenvolvimento -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

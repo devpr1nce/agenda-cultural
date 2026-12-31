@@ -114,6 +114,13 @@ Sem o perfil `dev`, valem as regras de produção:
 - O cookie de sessão só trafega por HTTPS. Sem HTTPS, o login não funciona.
 - A política de conteúdo (CSP) bloqueia scripts e estilos escritos dentro do HTML. Coloque-os em `static/js` e `static/css`.
 
+Proteção de contas:
+
+- **Login:** até 5 tentativas por conta e endereço, e 30 por endereço, a cada 15 minutos.
+- **Cadastro:** até 20 envios por endereço a cada hora.
+- Acima do limite, a resposta é o erro 429. Reiniciar a aplicação zera a contagem.
+- Desativar uma conta ou mudar o papel dela no banco encerra as sessões abertas no próximo acesso.
+
 ### Em um servidor próprio (VPS)
 
 Precisa de Docker, das portas 80 e 443 livres e de um domínio apontando para o servidor.
@@ -131,9 +138,10 @@ O Caddy obtém e renova o certificado HTTPS sozinho. Só ele fica exposto na int
 
 Defina as três variáveis do banco e use o `Dockerfile`. O proxy da hospedagem precisa enviar `X-Forwarded-Proto` e alcançar a aplicação por um IP de rede interna. Se o HTTPS não usar a porta 443, ele também precisa enviar `X-Forwarded-Port`.
 
+O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor que o visitante mandar. Sem isso, o limite de tentativas trataria todos como um só visitante.
+
 ### Ainda falta antes de abrir ao público
 
-- Limitar tentativas de login e cadastro.
 - Criar o primeiro admin e aprovar organizadores pelo sistema.
 - Fazer backup do banco (volume `pgdata`).
 
@@ -143,7 +151,7 @@ Defina as três variáveis do banco e use o `Dockerfile`. O proxy da hospedagem 
 ./mvnw verify
 ```
 
-São 129 testes: 91 unitários e 38 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 144 testes: 99 unitários e 45 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -198,6 +206,8 @@ Toda decisão tem um ganho e um custo.
 | **Caractere nulo barrado no firewall do Spring Security** | Uma regra só protege todas as consultas e formulários. | A resposta é um erro 400 genérico, sem apontar o campo. |
 | **Produção é o padrão, e o perfil `dev` é quem afrouxa** | Esquecer uma variável impede a aplicação de subir, em vez de deixá-la insegura. | Rodar pela IDE exige escolher o perfil `dev`. |
 | **CSP sem código embutido no HTML** | Um script injetado em uma página não executa. | Todo JavaScript precisa ficar em arquivo próprio. |
+| **Limite de login por conta e endereço**, e não só por conta | Ninguém tranca a conta de outra pessoa errando a senha dela. | Um ataque vindo de muitos endereços ao mesmo tempo é só freado. |
+| **Sessão comparada com o banco a cada página** | Desativar uma conta ou mudar o papel vale na hora. | Uma consulta a mais, por chave primária, em cada página de quem está logado. |
 
 ## Roadmap
 
@@ -211,7 +221,7 @@ Toda decisão tem um ganho e um custo.
 - [ ] Link para a página de compra do ingresso
 - [x] Primeira revisão de segurança do código
 - [x] Configuração de segurança do ambiente de produção
-- [ ] Limite de tentativas de login e fim da sessão de contas desativadas
+- [x] Limite de tentativas de login e fim da sessão de contas desativadas
 - [ ] Deploy público
 - [ ] Favoritos e seguir locais
 - [ ] Solicitação de perfil organizador e moderação pelo admin

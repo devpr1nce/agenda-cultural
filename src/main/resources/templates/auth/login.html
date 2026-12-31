@@ -7,6 +7,7 @@
     <h1>Entrar</h1>
     <div th:replace="~{fragments/layout :: mensagens}"></div>
     <p class="alerta erro" th:if="${param.error}">E-mail ou senha inválidos.</p>
+    <p class="alerta" th:if="${param.encerrada}">Sua sessão foi encerrada porque os dados da conta mudaram. Entre de novo.</p>
     <p class="alerta sucesso" th:if="${param.logout}">Você saiu da sua conta.</p>
 
     <!-- O Spring Security recebe este POST: campos "email" e "password" -->
