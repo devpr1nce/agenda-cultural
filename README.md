@@ -15,6 +15,7 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 - **Eventos recorrentes:** séries semanais ou quinzenais, em que cancelar ou remarcar uma data não afeta as outras.
 - **Bairros oficiais:** os 49 de Maceió, pelo Censo 2022 do IBGE, e um importador para trazer os de outras cidades.
 - **Encerramento automático:** de hora em hora, uma rotina encerra os eventos que já terminaram.
+- **Administração:** quem quer divulgar eventos envia um pedido, e o admin aprova ou recusa. O admin também desativa contas.
 - **Cadastro e login** com senha protegida por BCrypt e três papéis: usuário, organizador e administrador.
 
 ## O que vale olhar no código
@@ -29,7 +30,7 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 | Rotina agendada | Um `@Scheduled` chama o service, que encerra tudo em um único `UPDATE`. Rodar de novo não causa efeito extra. | [`EncerramentoJob.java`](src/main/java/br/com/agendacultural/evento/EncerramentoJob.java), [`EventoRepository.java`](src/main/java/br/com/agendacultural/evento/EventoRepository.java) |
 | Proteção de contas | Tentativas de login são contadas antes de conferir a senha, por conta e por endereço. A cada página, a sessão é comparada com o banco. | [`LimiteTentativas.java`](src/main/java/br/com/agendacultural/usuario/LimiteTentativas.java), [`ContaAtualizadaFilter.java`](src/main/java/br/com/agendacultural/usuario/ContaAtualizadaFilter.java) |
 | Entradas inválidas | O que a tela nunca enviaria, mas a URL aceita, recebe aviso no formulário ou erro 400, e não erro 500. Os testes fazem esses pedidos à aplicação inteira. | [`SegurancaIntegrationTest.java`](src/test/java/br/com/agendacultural/integracao/SegurancaIntegrationTest.java), [`MaxBytes.java`](src/main/java/br/com/agendacultural/usuario/MaxBytes.java) |
-| Testes com banco real | 144 testes automáticos, 45 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
+| Testes com banco real | 157 testes automáticos, 58 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
 
 ## Ciclo de um evento
 
@@ -65,7 +66,7 @@ Acesse http://localhost:8080. A agenda já abre com locais e eventos **fictício
 - [x] Primeira revisão de segurança do código
 - [x] Configuração de segurança do ambiente de produção
 - [x] Limite de tentativas de login e fim da sessão de contas desativadas
-- [ ] Aprovação de organizadores
+- [x] Aprovação de organizadores e gestão de contas pelo admin
 - [ ] Deploy público
 
 ## Documentação

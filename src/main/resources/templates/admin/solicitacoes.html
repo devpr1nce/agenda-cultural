@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedidos de organizador')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="titulo-acoes">
+        <h1>Pedidos de organizador</h1>
+        <a th:href="@{/admin/usuarios}">Ver contas</a>
+    </div>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <p class="vazio" th:if="${#lists.isEmpty(solicitacoes)}">Nenhum pedido em análise.</p>
+    <table class="tabela" th:unless="${#lists.isEmpty(solicitacoes)}">
+        <thead><tr><th>Quem pediu</th><th>Estabelecimento</th><th>Contato</th><th>Mensagem</th><th>Decisão</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${solicitacoes}">
+            <td><span th:text="${s.usuario.nome}">Ana</span><br><small class="muted" th:text="${s.usuario.email}"></small><br>
+                <small class="muted" th:text="${@formatadorDatas.formatar(s.criadoEm)}"></small></td>
+            <td th:text="${s.estabelecimento}">Bar X</td>
+            <td th:text="${s.contato}">@barx</td>
+            <td th:text="${s.mensagem}"></td>
+            <td>
+                <form class="decisao" method="post" th:action="@{/admin/solicitacoes/{id}/aprovar(id=${s.id})}">
+                    <button type="submit" class="botao botao-pequeno">Aprovar</button>
+                </form>
+                <form class="decisao" method="post" th:action="@{/admin/solicitacoes/{id}/rejeitar(id=${s.id})}">
+                    <input type="text" name="motivo" maxlength="500" placeholder="Motivo (opcional)"
+                           th:aria-label="|Motivo da recusa de ${s.estabelecimento}|">
+                    <button type="submit" class="link perigo">Recusar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

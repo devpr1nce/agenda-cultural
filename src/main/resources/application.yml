@@ -43,6 +43,8 @@ app:
   zona: America/Sao_Paulo
   # Completa o título "O que fazer ...". Ex.: "em Olinda", "no Recife".
   onde: em Maceió
+  # E-mail de uma conta já cadastrada, promovida a admin ao iniciar se ainda não houver nenhum.
+  admin-email: ${ADMIN_EMAIL:}
   # Cidade cujos bairros aparecem nas telas (código IBGE do município). 2704302 = Maceió.
   cidade-ibge: 2704302
   ibge:
