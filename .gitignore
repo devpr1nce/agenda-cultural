@@ -11,3 +11,4 @@ backups/
 # Front-end
 frontend/node_modules/
 frontend/dist/
+frontend/test-results/

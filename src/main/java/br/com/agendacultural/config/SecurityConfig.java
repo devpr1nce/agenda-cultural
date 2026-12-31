@@ -48,7 +48,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/eventos/**", "/locais/**",
-                        "/login", "/registro", "/css/**", "/js/**", "/fonts/**", "/img/**", "/assets/**",
+                        "/login", "/registro", "/css/**", "/fonts/**", "/img/**", "/assets/**",
                         "/error").permitAll()
                 .requestMatchers(HttpMethod.GET, API_PUBLICA).permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/sessao").permitAll()

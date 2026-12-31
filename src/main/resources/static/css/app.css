@@ -76,57 +76,7 @@ label.check { flex-direction: row !important; display: flex; align-items: center
 .busca { display: flex; gap: .5rem; }
 .busca input { flex: 1; width: 100%; font-size: 1.1rem; padding: .85rem 1.1rem; }
 
-/* Cards */
-.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 1.5rem; }
-.card { background: var(--papel); border-radius: var(--raio); overflow: hidden; }
-.card-link { color: inherit; text-decoration: none; display: block; height: 100%; }
-.card-link:focus-visible { outline-offset: -3px; }
-.card .capa img { transition: transform .25s ease-out; }
-.card-link:hover .capa img { transform: scale(1.04); }
-.card-link:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.card.cancelado .capa img { filter: grayscale(1); opacity: .55; }
-.card.cancelado h2 { text-decoration: line-through; }
-
-.capa { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--cor, var(--laranja)); color: var(--sobre, var(--tinta)); }
-.capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.capa-texto { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.5rem; text-align: center; font: 900 3.4rem/.9 var(--titulo); }
-.capa-texto + .selo { display: none; }
-.cat-musica-ao-vivo { --cor: #2f4bff; --sobre: #fff; }
-.cat-teatro { --cor: #c22d1b; --sobre: #fff; }
-.cat-stand-up { --cor: #ff7fb0; }
-.cat-festa { --cor: #d6248a; --sobre: #fff; }
-.cat-exposicao { --cor: #007a57; --sobre: #fff; }
-.cat-gastronomia { --cor: #ff9a1f; }
-.selo { position: absolute; left: .7rem; bottom: .7rem; padding: .15rem .6rem; border-radius: 6px; background: var(--papel); color: var(--tinta); font-size: .85rem; font-weight: 600; }
-.selo-cancelado { left: auto; right: .7rem; background: var(--erro); color: #fff; }
-
-.card-corpo { display: grid; grid-template-columns: 3.4rem 1fr; gap: .9rem; padding: 1rem; }
-.card-corpo p { margin: 0; }
-.data { display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-size: .95rem; font-weight: 500; }
-.data strong { font: 900 2.9rem/.95 var(--titulo); }
-.card-texto { font-size: .95rem; color: var(--tinta-suave); min-width: 0; }
-.card-texto h2 { font-size: 1.55rem; margin: 0 0 .35rem; color: var(--tinta); overflow-wrap: anywhere; }
-.card-texto .preco { margin-top: .35rem; color: var(--tinta); font-weight: 600; }
-
 .paginacao { display: flex; gap: 1.5rem; justify-content: center; margin-top: 2.5rem; font-weight: 500; }
-
-/* Detalhe */
-.voltar { margin: 0 0 1.2rem; }
-.detalhe { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
-.detalhe .capa { border-radius: var(--raio); }
-.detalhe h1 { font-size: clamp(2.8rem, 6vw, 4.6rem); line-height: .92; overflow-wrap: anywhere; }
-.info { display: grid; grid-template-columns: max-content 1fr; margin: 0; }
-.info dt, .info dd { margin: 0; padding: .8rem 0; border-top: 1px solid var(--linha); }
-.info dt { padding-right: 1.5rem; color: var(--tinta-suave); }
-.info dd { font-weight: 500; }
-.descricao { white-space: pre-line; max-width: 65ch; font-size: 1.1rem; margin-top: 2rem; }
-.links { display: flex; gap: 1rem; flex-wrap: wrap; }
-
-.lista-locais { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.2rem; }
-.lista-locais a { display: flex; flex-direction: column; gap: .3rem; height: 100%; padding: 1.3rem; background: var(--papel); border-radius: var(--raio); color: inherit; text-decoration: none; }
-.lista-locais strong { font: 800 1.9rem/1 var(--titulo); }
-.lista-locais a:hover { background: var(--areia); }
-.lista-locais a:hover .muted { color: var(--tinta); }
 
 /* Tabelas do painel */
 .titulo-acoes { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
@@ -163,12 +113,4 @@ label.check { flex-direction: row !important; display: flex; align-items: center
     .tabela .acoes > a, .tabela .acoes .link { display: inline-block; padding: .65rem 0; }
     .tabela .decisao .botao { padding-block: .65rem; }
     .tabela .decisao input { flex: 1; max-width: none; }
-}
-
-@media (max-width: 760px) {
-    .detalhe { grid-template-columns: 1fr; gap: 1.5rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .card .capa img { transition: none; }
 }

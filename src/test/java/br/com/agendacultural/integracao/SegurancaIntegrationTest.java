@@ -113,8 +113,8 @@ class SegurancaIntegrationTest {
     }
 
     @Test
-    void parametroInvalidoRecebePagina400() {
-        ResponseEntity<String> resposta = abrir("/locais?bairroId=abc");
+    void enderecoRecusadoRecebePagina400() {
+        ResponseEntity<String> resposta = abrir("/eventos;x=1");
 
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(resposta.getBody()).contains("Não entendemos este pedido");
@@ -138,12 +138,6 @@ class SegurancaIntegrationTest {
         assertThat(resposta.getFirst("Strict-Transport-Security")).contains("max-age=").doesNotContain("includeSubDomains");
         assertThat(resposta.getFirst("Content-Security-Policy"))
                 .contains("default-src 'self'", "frame-ancestors 'none'").doesNotContain("unsafe-inline");
-    }
-
-    @Test
-    void scriptDosFiltrosEPublico() {
-        // Pelo conteúdo: um arquivo protegido também responderia 200, com a tela de login.
-        assertThat(abrir("/js/filtros.js").getBody()).contains("data-envia");
     }
 
     @ParameterizedTest

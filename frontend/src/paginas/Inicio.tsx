@@ -1,43 +1,41 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRef, type ReactNode } from 'react';
-import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { consultas } from '../api/consultas';
 import type { Vitrine } from '../api/tipos';
 import { Aviso } from '../componentes/Aviso';
 import { BarraDeFiltros } from '../componentes/BarraDeFiltros';
-import { Botao } from '../componentes/Botao';
 import { CardEsqueleto, CardEvento } from '../componentes/CardEvento';
 import { Carrossel, CarrosselEsqueleto } from '../componentes/Carrossel';
+import { Falha } from '../componentes/Falha';
 import { Fileira, FileiraEsqueleto } from '../componentes/Fileira';
-import type { EstadoDosDetalhes } from '../componentes/LinkEvento';
 import { escreverFiltros, filtrosDaFileira, lerFiltros, lerPagina, linkDaAgenda, type Filtros } from '../util/filtros';
 import estilo from './Inicio.module.css';
 
-/** Sem filtro, mostra as fileiras. Com qualquer filtro no endereço, a grade de resultados. */
-export function Inicio() {
-  const local = useLocation();
-  const { slug } = useParams();
+/**
+ * Sem filtro, mostra as fileiras. Com qualquer filtro no endereço ("?periodo=HOJE"), a grade de resultados.
+ * O endereço vem de fora porque, com a janela de detalhes aberta, o do navegador é o do evento.
+ */
+export function Inicio({ endereco }: { endereco: string }) {
   const navegar = useNavigate();
   const site = useQuery(consultas.site);
   const vitrine = useQuery(consultas.vitrine);
 
-  // Com a janela de detalhes aberta, o endereço é o do evento. Os filtros da agenda atrás dela vêm no estado.
-  const endereco = slug ? ((local.state as EstadoDosDetalhes | null)?.fundo ?? '') : local.search;
   const filtros = lerFiltros(endereco);
 
   function mudar(mudanca: Filtros, digitando = false) {
     // Ao digitar, só a primeira letra cria uma parada no botão voltar.
     const continuando = digitando && Object.keys(mudanca).some((campo) => campo in filtros);
-    navegar(linkDaAgenda({ ...filtros, ...mudanca }), { replace: continuando });
+    navegar(linkDaAgenda({ ...filtros, ...mudanca }), { replace: continuando, preventScrollReset: true });
   }
 
   let conteudo: ReactNode;
   if (site.isError) {
-    conteudo = <Falha erro={site.error} aoTentar={site.refetch} />;
+    conteudo = <div className={estilo.miolo}><Falha erro={site.error} aoTentar={site.refetch} /></div>;
   } else if (Object.keys(filtros).length > 0 || vitrine.data?.fileiras.length === 0) {
     conteudo = <Resultados filtros={filtros} pagina={lerPagina(endereco)} zona={site.data?.zona} />;
   } else if (vitrine.isError) {
-    conteudo = <Falha erro={vitrine.error} aoTentar={vitrine.refetch} />;
+    conteudo = <div className={estilo.miolo}><Falha erro={vitrine.error} aoTentar={vitrine.refetch} /></div>;
   } else {
     conteudo = <Fileiras vitrine={vitrine.data} zona={site.data?.zona} />;
   }
@@ -57,7 +55,6 @@ export function Inicio() {
           <div className={estilo.miolo}><Aviso tom="sucesso">Você saiu da sua conta.</Aviso></div>}
         {conteudo}
       </main>
-      <Outlet />
     </>
   );
 }
@@ -87,7 +84,7 @@ function Resultados({ filtros, pagina, zona }: { filtros: Filtros; pagina: numbe
   const comFiltro = Object.keys(filtros).length > 0;
   const { data } = busca;
 
-  if (busca.isError) return <Falha erro={busca.error} aoTentar={busca.refetch} />;
+  if (busca.isError) return <div className={estilo.miolo}><Falha erro={busca.error} aoTentar={busca.refetch} /></div>;
   if (!data || !zona) {
     return <div className={`${estilo.miolo} ${estilo.grade}`}>{[1, 2, 3, 4].map((n) => <CardEsqueleto key={n} />)}</div>;
   }
@@ -106,19 +103,11 @@ function Resultados({ filtros, pagina, zona }: { filtros: Filtros; pagina: numbe
       {data.totalPaginas > 1 && (
         // Focar o total leva a tela, e o leitor de tela, de volta ao começo da lista.
         <nav className={estilo.paginas} aria-label="Páginas" onClick={(e) => (e.target as HTMLElement).closest('a') && total.current?.focus()}>
-          {pagina > 0 && <Link to={linkDaAgenda(filtros, pagina - 1)}>Anterior</Link>}
+          {pagina > 0 && <Link to={linkDaAgenda(filtros, pagina - 1)} preventScrollReset>Anterior</Link>}
           <span>Página {data.pagina + 1} de {data.totalPaginas}</span>
-          {pagina + 1 < data.totalPaginas && <Link to={linkDaAgenda(filtros, pagina + 1)}>Próxima</Link>}
+          {pagina + 1 < data.totalPaginas && <Link to={linkDaAgenda(filtros, pagina + 1)} preventScrollReset>Próxima</Link>}
         </nav>
       )}
     </section>
-  );
-}
-
-function Falha({ erro, aoTentar }: { erro: Error; aoTentar: () => unknown }) {
-  return (
-    <div className={estilo.miolo}>
-      <Aviso tom="erro">{erro.message} <Botao variante="texto" onClick={() => void aoTentar()}>Tentar de novo</Botao></Aviso>
-    </div>
   );
 }

@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Clock;
@@ -113,8 +114,9 @@ class SerieIntegrationTest {
                 + " AND fim = '2026-12-25T02:00:00Z'")).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT hora_inicio::text FROM serie_evento", String.class)).isEqualTo("20:00:00");
         mvc.perform(get("/api/v1/eventos")).andExpect(content().string(containsString("forro-2026-12-24")));
-        mvc.perform(get("/eventos/forro-2026-12-24"))
-                .andExpect(content().string(containsString("Semanal, quinta-feira às 20:00, até 31/12/2027")));
+        mvc.perform(get("/api/v1/eventos/forro-2026-12-24"))
+                .andExpect(jsonPath("$.repeticao.descricao").value("Semanal, quinta-feira às 20:00"))
+                .andExpect(jsonPath("$.repeticao.ate").value("2027-12-31"));
         mvc.perform(get("/organizador/eventos").with(user(dono))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Encerrar série")));
     }
@@ -139,9 +141,8 @@ class SerieIntegrationTest {
         assertThat(contar("data_prevista = '2027-02-18' AND status = 'PUBLICADO'")).isEqualTo(1);
         assertThat(contar("status = 'CANCELADO'")).isEqualTo(1);
         assertThat(contar("remarcado_de IS NOT NULL")).isEqualTo(1);
-        mvc.perform(get("/eventos/forro-2026-12-24"))
-                .andExpect(content().string(containsString("Remarcado.")))
-                .andExpect(content().string(containsString("24/12/2026 às 20:00")));
+        mvc.perform(get("/api/v1/eventos/forro-2026-12-24"))
+                .andExpect(jsonPath("$.remarcadoDe").value("2026-12-24T23:00:00Z"));
     }
 
     @Test

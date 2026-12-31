@@ -10,10 +10,10 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    // '^' indica expressão regular. /eventos é do React, e /eventos/algum-evento ainda é do servidor.
-    proxy: { '^/(api|img|fonts|css|js|login|registro|logout|locais|conta|organizador|admin)(/|\\?|$)': servidor, '^/eventos/.+': servidor },
+    // '^' indica expressão regular.
+    proxy: { '^/(api|img|fonts|css|login|registro|logout|conta|organizador|admin)(/|\\?|$)': servidor },
   },
   // A política de conteúdo (CSP) bloqueia imagens embutidas no código como data:.
   build: { assetsInlineLimit: 0 },
-  test: { environment: 'jsdom', setupFiles: 'src/teste/preparar.ts', restoreMocks: true },
+  test: { include: ['src/**/*.test.{ts,tsx}'], environment: 'jsdom', setupFiles: 'src/teste/preparar.ts', restoreMocks: true },
 });

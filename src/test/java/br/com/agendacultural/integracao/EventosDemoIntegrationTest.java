@@ -62,8 +62,8 @@ class EventosDemoIntegrationTest {
     }
 
     @Test
-    void paginaDoLocalMostraOsCards() throws Exception {
-        mvc.perform(get("/locais/bar-meia-lua"))
+    void localMostraOsProximosEventos() throws Exception {
+        mvc.perform(get("/api/v1/locais/bar-meia-lua"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("Jazz à Meia-Luz")));
     }

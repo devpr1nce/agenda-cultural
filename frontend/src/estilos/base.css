@@ -6,6 +6,7 @@
 *, ::before, ::after { box-sizing: border-box; }
 body { margin: 0; background: var(--fundo); color: var(--tinta); font: var(--letra-16) / 1.5 var(--texto); }
 #raiz { min-height: 100vh; display: flex; flex-direction: column; }
+.conteudo { flex: 1; display: flex; flex-direction: column; outline: none; }
 main { flex: 1; padding: var(--espaco-32) var(--margem) var(--espaco-64); }
 
 h1, h2, h3, p { margin: 0; }

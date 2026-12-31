@@ -15,7 +15,7 @@ interface LinkDoMenu {
 /** Só decide o que mostrar. Quem protege as páginas é o servidor. */
 const LINKS: LinkDoMenu[] = [
   { para: '/eventos', texto: 'Eventos', react: true },
-  { para: '/locais', texto: 'Locais' },
+  { para: '/locais', texto: 'Locais', react: true },
   { para: '/organizador/eventos', texto: 'Meus eventos', papeis: ['ORGANIZADOR', 'ADMIN'] },
   { para: '/organizador/locais', texto: 'Meus locais', papeis: ['ORGANIZADOR', 'ADMIN'] },
   { para: '/admin/solicitacoes', texto: 'Administração', papeis: ['ADMIN'] },

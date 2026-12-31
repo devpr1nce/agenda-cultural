@@ -103,7 +103,7 @@ O restante da API, com login, está na [proposta do front-end](superpowers/specs
 
 ## Front-end
 
-As novas telas ficam em `frontend/`, em React com TypeScript. A página inicial (`/eventos`) já é nova, e as outras ainda são do Thymeleaf. Com `docker compose up --build`, o front-end é compilado e servido pela própria aplicação, sem passo extra.
+As novas telas ficam em `frontend/`, em React com TypeScript. As páginas públicas (`/eventos`, `/locais` e as de cada evento e local) já são novas. Login, cadastro, área do organizador e administração ainda são do Thymeleaf. Com `docker compose up --build`, o front-end é compilado e servido pela própria aplicação, sem passo extra.
 
 Para mudar as telas, use o Vite, que atualiza o navegador a cada arquivo salvo.
 
@@ -121,12 +121,19 @@ Em <http://localhost:5173/referencia> fica a página com todos os componentes, c
 
 - **Estilo:** use os valores de `src/estilos/tokens.css`, e não números ou cores soltas. Cada componente tem o seu `.module.css`.
 - **Testes e verificação:** `npm test`, `npm run lint` e `npm run build`.
+- **Testes no navegador:** `npm run e2e`, com a aplicação no ar pelo `docker compose up --build` e o Chrome instalado. Eles entram com a conta de demonstração e não alteram dados.
 - **Quando a API mudar,** atualize o contrato e os tipos. Sem isso, o CI falha:
 
 ```bash
 ./mvnw test -Dtest=ContratoApiIntegrationTest -Dcontrato.atualizar=true
 cd frontend && npm run tipos
 ```
+
+### Prévia dos links
+
+Ao compartilhar um evento, o WhatsApp mostra o título, a data, o local e a ilustração. Ele não executa o React, então o Spring já entrega a página com essas informações no cabeçalho (`PaginaReact`). O texto é escapado, e um evento que não está visível responde 404.
+
+O WhatsApp também não mostra SVG. Por isso, cada ilustração de `static/img/eventos` tem uma cópia em PNG em `static/img/previa`. Ao criar ou mudar uma ilustração, rode `npm run previas` em `frontend/`. Um teste falha se faltar alguma.
 
 ### Interações da página inicial
 
@@ -249,7 +256,7 @@ O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor
 ./mvnw verify
 ```
 
-São 196 testes: 100 unitários e 96 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 203 testes: 98 unitários e 105 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -257,7 +264,7 @@ São 196 testes: 100 unitários e 96 de integração. Dos unitários, 46 são va
 | --- | --- |
 | Linguagem | Java 21 |
 | Framework | Spring Boot 3.5 (Web, Validation, Data JPA) |
-| Página inicial | React, TypeScript, Vite, React Router e TanStack Query |
+| Páginas públicas | React, TypeScript, Vite, React Router e TanStack Query |
 | Outras telas | Thymeleaf + CSS próprio |
 | API | REST em JSON, documentada com OpenAPI (springdoc) |
 | Segurança | Spring Security com login por sessão e CSRF |

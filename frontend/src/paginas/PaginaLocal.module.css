@@ -1,0 +1,7 @@
+.voltar a, .contatos a { display: inline-flex; align-items: center; min-height: var(--toque); }
+.endereco { margin-top: var(--espaco-12); color: var(--tinta-suave); }
+.descricao { max-width: 65ch; margin-top: var(--espaco-24); font-size: var(--letra-18); white-space: pre-line; overflow-wrap: anywhere; }
+.contatos { display: flex; flex-wrap: wrap; gap: 0 var(--espaco-24); margin: var(--espaco-12) 0 0; padding: 0; list-style: none; }
+.proximos { margin: var(--espaco-48) 0 var(--espaco-16); }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: var(--espaco-24); }
+.esqueleto { height: 24rem; border-radius: var(--canto-10); background: var(--neutro-fundo); }
