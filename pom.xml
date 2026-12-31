@@ -73,6 +73,13 @@
             <artifactId>caffeine</artifactId>
         </dependency>
 
+        <!-- Documentação navegável da API, ligada só no perfil dev. A linha 2.x é a do Spring Boot 3 -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.10.3</version>
+        </dependency>
+
         <!-- Desenvolvimento -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

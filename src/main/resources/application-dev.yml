@@ -15,6 +15,13 @@ server:
         # Em http://localhost não há HTTPS, e o navegador poderia recusar o cookie.
         secure: false
 
+# http://localhost:8080/swagger-ui.html
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
 app:
   dev:
     criar-usuarios-demo: true

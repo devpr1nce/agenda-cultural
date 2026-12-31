@@ -78,6 +78,26 @@ Para ver o fluxo completo:
 
 As regras completas estão em [Eventos recorrentes](decisoes/eventos-recorrentes.md).
 
+## API REST
+
+As leituras públicas ficam em `/api/v1` e não exigem login:
+
+| Rota | Devolve |
+| --- | --- |
+| `GET /vitrine` | Destaques e fileiras da página inicial |
+| `GET /eventos` | Lista paginada, com os filtros da agenda: `periodo`, `categoriaId`, `bairroId`, `gratuito`, `precoMax`, `q` e `pagina` |
+| `GET /eventos/{slug}` | Um evento |
+| `GET /locais` e `GET /locais/{slug}` | Locais ativos, e um local com os próximos eventos |
+| `GET /categorias` e `GET /bairros` | Opções dos filtros |
+| `GET /site` | Título da página inicial e fuso das datas |
+
+- **Documentação navegável:** no perfil `dev`, abra <http://localhost:8080/swagger-ui.html>. Fora dele, ela não existe.
+- **Datas** em UTC. Mostre no fuso devolvido por `/site`, e não no do visitante.
+- **Erros** no formato Problem Details (RFC 9457). O 400 traz `campos`, com o nome e o motivo de cada campo recusado.
+- **Destaques:** os próximos eventos publicados com imagem, no máximo 6, com até 2 por categoria e uma data por série. Fileiras com menos de 3 eventos não aparecem.
+
+O restante da API, com login, está na [proposta do front-end](superpowers/specs/2026-12-31-frontend-react-api-design.md).
+
 ## Configuração
 
 | Variável | Uso | Padrão |
@@ -183,7 +203,7 @@ O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor
 ./mvnw verify
 ```
 
-São 158 testes: 100 unitários e 58 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 192 testes: 100 unitários e 92 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -192,6 +212,7 @@ São 158 testes: 100 unitários e 58 de integração. Dos unitários, 46 são va
 | Linguagem | Java 21 |
 | Framework | Spring Boot 3.5 (Web, Validation, Data JPA) |
 | Telas | Thymeleaf + CSS próprio |
+| API | REST em JSON, documentada com OpenAPI (springdoc) |
 | Segurança | Spring Security com login por sessão e CSRF |
 | Banco | PostgreSQL 16 |
 | Migrations | Flyway |
@@ -259,6 +280,8 @@ Toda decisão tem um ganho e um custo.
 - [x] Configuração de segurança do ambiente de produção
 - [x] Limite de tentativas de login e fim da sessão de contas desativadas
 - [x] Backup automático do banco
+- [x] API REST pública
+- [ ] Telas em React (etapas na [proposta](superpowers/specs/2026-12-31-frontend-react-api-design.md))
 - [ ] Deploy público
 - [ ] Favoritos e seguir locais
 - [x] Solicitação de perfil organizador e gestão de contas pelo admin

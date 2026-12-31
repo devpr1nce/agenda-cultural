@@ -29,6 +29,14 @@ final class EventoSpecs {
         };
     }
 
+    static Specification<Evento> publicado() {
+        return (root, query, cb) -> cb.equal(root.get("status"), StatusEvento.PUBLICADO);
+    }
+
+    static Specification<Evento> comImagem() {
+        return (root, query, cb) -> cb.notEqual(cb.coalesce(root.get("imagemCapaUrl"), ""), "");
+    }
+
     /** Eventos que acontecem (mesmo que em parte) dentro do intervalo [de, ate). */
     static Specification<Evento> noIntervalo(Instant de, Instant ate) {
         return (root, query, cb) -> cb.and(
