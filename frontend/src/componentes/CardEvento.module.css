@@ -1,4 +1,4 @@
-.card { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--papel); border-radius: var(--canto-10); overflow: hidden; }
+.card { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--papel); border-radius: var(--canto-10); overflow: hidden; transition: transform .2s, box-shadow .2s; }
 .card h3 a { color: inherit; text-decoration: none; }
 .card h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .card h3 a:focus-visible { outline: none; }
@@ -6,8 +6,7 @@
 .card:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; }
 
 .capa { position: relative; container-type: inline-size; aspect-ratio: 4 / 3; overflow: hidden; background: var(--cor, var(--laranja)); color: var(--sobre, var(--tinta)); }
-.capa img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease-out; }
-.card:hover .capa img { transform: scale(1.04); }
+.capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cartaz { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--espaco-24); text-align: center; font: 900 min(var(--letra-48), 15cqi) / .9 var(--titulo); }
 .selo { position: absolute; left: var(--espaco-12); bottom: var(--espaco-12); padding: 0 var(--espaco-8); border-radius: var(--canto-6); background: var(--papel); color: var(--tinta); font-size: var(--letra-14); font-weight: 600; line-height: 1.7; }
 .seloCancelado { left: auto; right: var(--espaco-12); background: var(--erro); color: var(--papel); }
@@ -25,6 +24,11 @@
 .texto { color: var(--tinta-suave); }
 .texto h3 { margin-bottom: var(--espaco-8); color: var(--tinta); }
 .preco { margin-top: var(--espaco-4); color: var(--tinta); font-weight: 600; }
+
+/* Hover card: cresce sob o mouse. No celular não há mouse, e o toque abre os detalhes. */
+@media (hover: hover) {
+  .card:not(.esqueleto):hover { transform: scale(1.04); box-shadow: 0 4px 14px rgb(23 21 59 / .25); z-index: 1; }
+}
 
 .cancelado .capa img { filter: grayscale(1); opacity: .55; }
 .cancelado h3 { text-decoration: line-through; }

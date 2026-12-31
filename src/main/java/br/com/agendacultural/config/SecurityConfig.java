@@ -40,7 +40,7 @@ public class SecurityConfig {
 
     /** Leituras abertas a qualquer visitante. O resto da API exige login. */
     private static final String[] API_PUBLICA = {"/api/v1/site", "/api/v1/vitrine", "/api/v1/eventos/**",
-            "/api/v1/locais/**", "/api/v1/categorias", "/api/v1/bairros"};
+            "/api/v1/locais/**", "/api/v1/categorias", "/api/v1/bairros", "/api/v1/sessao", "/api/v1/csrf"};
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http, LimiteTentativas limite, UsuarioRepository usuarios,
@@ -48,8 +48,10 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/eventos/**", "/locais/**",
-                        "/login", "/registro", "/css/**", "/js/**", "/fonts/**", "/img/**", "/error").permitAll()
+                        "/login", "/registro", "/css/**", "/js/**", "/fonts/**", "/img/**", "/assets/**",
+                        "/error").permitAll()
                 .requestMatchers(HttpMethod.GET, API_PUBLICA).permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/sessao").permitAll()
                 // Documentação da API: fora do perfil dev, o springdoc fica desligado e estes endereços não existem.
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")

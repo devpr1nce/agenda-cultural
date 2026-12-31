@@ -1,12 +1,12 @@
 package br.com.agendacultural.evento;
 
-import br.com.agendacultural.catalogo.BairroService;
-import br.com.agendacultural.catalogo.CategoriaRepository;
-import jakarta.validation.Valid;
+import java.io.IOException;
+
+import br.com.agendacultural.config.PaginaReact;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -16,22 +16,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class EventoController {
 
     private final EventoService service;
-    private final CategoriaRepository categorias;
-    private final BairroService bairros;
+    private final PaginaReact react;
 
-    public EventoController(EventoService service, CategoriaRepository categorias, BairroService bairros) {
+    public EventoController(EventoService service, PaginaReact react) {
         this.service = service;
-        this.categorias = categorias;
-        this.bairros = bairros;
+        this.react = react;
     }
 
+    /** Página inicial, em React. Os dados vêm de /api/v1. */
     @GetMapping
-    public String agenda(@Valid @ModelAttribute("filtro") EventoFiltro filtro, Model model) {
-        model.addAttribute("pagina", service.buscarAgenda(filtro));
-        model.addAttribute("periodos", Periodo.values());
-        model.addAttribute("categorias", categorias.findAllByOrderByNomeAsc());
-        model.addAttribute("bairros", bairros.daCidadeAtual());
-        return "eventos/lista";
+    public ResponseEntity<String> agenda() throws IOException {
+        return react.abrir();
     }
 
     @GetMapping("/{slug}")

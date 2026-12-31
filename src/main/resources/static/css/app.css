@@ -73,35 +73,8 @@ input[type="checkbox"] { accent-color: var(--tinta); width: 1.1rem; height: 1.1r
 label.check { flex-direction: row !important; display: flex; align-items: center; gap: .5rem; font-weight: 500; }
 .acoes-form { display: flex; gap: 1rem; align-items: center; }
 
-/* Abertura da agenda: ladeira de Olinda descendo até o mar de Maceió.
-   A faixa de areia do fundo continua a areia do desenho até a borda esquerda. */
-.cartaz {
-    --cena: min(53vw, 860px);
-    position: relative; min-height: calc(var(--cena) * .75); display: flex; align-items: center;
-    padding: 2.5rem 0 calc(var(--cena) * .055 + 1.5rem);
-    background:
-        linear-gradient(var(--areia), var(--areia)) bottom / 100% calc(var(--cena) * .055) no-repeat,
-        url("../img/confete.svg") left top / 480px,
-        var(--laranja);
-}
-.cena { position: absolute; right: 0; bottom: 0; width: var(--cena); height: auto; display: block; background: var(--laranja); }
-.cartaz .filtros, .cartaz h1 { max-width: min(38vw, 560px); }
-.cartaz h1 { font-size: clamp(3.4rem, 8vw, 7rem); font-weight: 900; line-height: .9; margin-bottom: 1.6rem; }
-.filtros { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .busca { display: flex; gap: .5rem; }
 .busca input { flex: 1; width: 100%; font-size: 1.1rem; padding: .85rem 1.1rem; }
-.cartaz input, .cartaz select { border: 2px solid var(--tinta); }
-.periodos, .refinar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.refinar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.refinar .check { padding: 0 .5rem; }
-.chip input { position: absolute; opacity: 0; pointer-events: none; }
-.chip span { display: block; padding: .45rem 1.1rem; border: 2px solid var(--tinta); border-radius: 999px; font-weight: 600; cursor: pointer; }
-.chip span:hover { background: #ffb163; }
-.chip input:checked + span { background: var(--tinta); color: #fff; }
-.chip input:focus-visible + span { outline: 3px solid var(--azul); outline-offset: 2px; }
-
-.resultado { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
-.resultado p { margin: 0; font-weight: 600; }
 
 /* Cards */
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 1.5rem; }
@@ -170,12 +143,6 @@ label.check { flex-direction: row !important; display: flex; align-items: center
 .status { font-size: .85rem; font-weight: 600; padding: .15rem .6rem; border-radius: 6px; background: #e4e6f0; white-space: nowrap; }
 .status.publicado { background: #d3f3e7; color: var(--sucesso); }
 .status.cancelado { background: #ffe1db; color: var(--erro); }
-
-@media (max-width: 960px) {
-    .cartaz { display: block; min-height: 0; padding: 0 0 1.8rem; background: var(--laranja); }
-    .cartaz .filtros, .cartaz h1 { max-width: none; }
-    .cena { position: static; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; object-position: bottom; margin-bottom: 1.5rem; }
-}
 
 /* Sem largura para as colunas, cada linha vira um cartão. O nome da coluna vem do data-rotulo. */
 @media (max-width: 1100px) {

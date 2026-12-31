@@ -88,6 +88,9 @@ As leituras públicas ficam em `/api/v1` e não exigem login:
 | `GET /eventos` | Lista paginada, com os filtros da agenda: `periodo`, `categoriaId`, `bairroId`, `gratuito`, `precoMax`, `q` e `pagina` |
 | `GET /eventos/{slug}` | Um evento |
 | `GET /locais` e `GET /locais/{slug}` | Locais ativos, e um local com os próximos eventos |
+| `GET /sessao` | Quem está logado: nome e papel, ou nulo para visitante |
+| `GET /csrf` | Token exigido em toda escrita, e o cabeçalho em que ele vai |
+| `DELETE /sessao` | Sai da conta |
 | `GET /categorias` e `GET /bairros` | Opções dos filtros |
 | `GET /site` | Título da página inicial e fuso das datas |
 
@@ -100,7 +103,9 @@ O restante da API, com login, está na [proposta do front-end](superpowers/specs
 
 ## Front-end
 
-As novas telas ficam em `frontend/`, em React com TypeScript. Por enquanto há só a base: nenhuma página do site a usa ainda.
+As novas telas ficam em `frontend/`, em React com TypeScript. A página inicial (`/eventos`) já é nova, e as outras ainda são do Thymeleaf. Com `docker compose up --build`, o front-end é compilado e servido pela própria aplicação, sem passo extra.
+
+Para mudar as telas, use o Vite, que atualiza o navegador a cada arquivo salvo.
 
 Precisa do Node 24.15 ou mais novo, e da aplicação rodando em `localhost:8080`, de onde vêm os dados e as imagens:
 
@@ -110,7 +115,9 @@ npm ci
 npm run dev
 ```
 
-Abra <http://localhost:5173/referencia>, a página com todos os componentes, cores, letras e espaços. Ela só existe em desenvolvimento. Se a aplicação estiver em outro endereço, defina `AGENDA_SERVIDOR`.
+Abra <http://localhost:5173>. As páginas que ainda não são React vêm da aplicação, no mesmo endereço. Rodando só pela IDE ou pelo Maven, `localhost:8080/eventos` avisa que o front-end não foi compilado.
+
+Em <http://localhost:5173/referencia> fica a página com todos os componentes, cores, letras e espaços. Ela só existe em desenvolvimento. Se a aplicação estiver em outro endereço, defina `AGENDA_SERVIDOR`.
 
 - **Estilo:** use os valores de `src/estilos/tokens.css`, e não números ou cores soltas. Cada componente tem o seu `.module.css`.
 - **Testes e verificação:** `npm test`, `npm run lint` e `npm run build`.
@@ -120,6 +127,22 @@ Abra <http://localhost:5173/referencia>, a página com todos os componentes, cor
 ./mvnw test -Dtest=ContratoApiIntegrationTest -Dcontrato.atualizar=true
 cd frontend && npm run tipos
 ```
+
+### Interações da página inicial
+
+| O que se vê | Nome técnico | Onde está |
+|---|---|---|
+| Destaque grande que passa sozinho a cada 5 segundos | *Hero carousel* com *autoplay* | `Carrossel` |
+| Ponta do próximo destaque | *Peek* | `Carrossel.module.css` |
+| Barrinhas que enchem | *Progress indicators* | `Carrossel` |
+| Fileira que corre para o lado e encaixa ao parar | *Content rail* com *scroll snap* | `Fileira` |
+| Card que cresce com o mouse | *Hover card* | `CardEvento.module.css` |
+| Janela de detalhes sobre a agenda | *Quick view* em *modal* | `DetalhesRapidos` e `Janela` |
+| Filtros em cápsula | *Filter chips* | `BarraDeFiltros` |
+| Busca enquanto digita | *Live search* com *debounce* de 300 ms | `BarraDeFiltros` |
+| Blocos cinza durante a carga | *Skeleton screen* | `CardEsqueleto` |
+
+O carrossel para com o mouse ou o foco em cima, com a janela aberta e no botão de pausa. Quem pede menos movimento no sistema não o vê andar sozinho.
 
 ## Configuração
 
@@ -226,7 +249,7 @@ O proxy deve informar o IP do visitante em `X-Forwarded-For` e descartar o valor
 ./mvnw verify
 ```
 
-São 193 testes: 100 unitários e 93 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 196 testes: 100 unitários e 96 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -234,8 +257,8 @@ São 193 testes: 100 unitários e 93 de integração. Dos unitários, 46 são va
 | --- | --- |
 | Linguagem | Java 21 |
 | Framework | Spring Boot 3.5 (Web, Validation, Data JPA) |
-| Telas | Thymeleaf + CSS próprio |
-| Novas telas | React, TypeScript, Vite, React Router e TanStack Query |
+| Página inicial | React, TypeScript, Vite, React Router e TanStack Query |
+| Outras telas | Thymeleaf + CSS próprio |
 | API | REST em JSON, documentada com OpenAPI (springdoc) |
 | Segurança | Spring Security com login por sessão e CSRF |
 | Banco | PostgreSQL 16 |

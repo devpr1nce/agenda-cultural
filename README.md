@@ -6,7 +6,7 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 
 É um projeto de portfólio com foco em **back-end Java**, em desenvolvimento e ainda sem versão publicada online.
 
-**Stack:** Java 21 · Spring Boot 3.5 · Spring Security · Spring Data JPA · PostgreSQL 16 · Flyway · Thymeleaf · JUnit 5 · Testcontainers · Docker · GitHub Actions
+**Stack:** Java 21 · Spring Boot 3.5 · Spring Security · Spring Data JPA · PostgreSQL 16 · Flyway · React · TypeScript · Thymeleaf · JUnit 5 · Testcontainers · Docker · GitHub Actions
 
 ## O que já funciona
 
@@ -31,7 +31,7 @@ Aplicação web em que bares, teatros e casas de show publicam seus eventos e o 
 | Proteção de contas | Tentativas de login são contadas antes de conferir a senha, por conta e por endereço. A cada página, a sessão é comparada com o banco. | [`LimiteTentativas.java`](src/main/java/br/com/agendacultural/usuario/LimiteTentativas.java), [`ContaAtualizadaFilter.java`](src/main/java/br/com/agendacultural/usuario/ContaAtualizadaFilter.java) |
 | Entradas inválidas | O que a tela nunca enviaria, mas a URL aceita, recebe aviso no formulário ou erro 400, e não erro 500. Os testes fazem esses pedidos à aplicação inteira. | [`SegurancaIntegrationTest.java`](src/test/java/br/com/agendacultural/integracao/SegurancaIntegrationTest.java), [`MaxBytes.java`](src/main/java/br/com/agendacultural/usuario/MaxBytes.java) |
 | Backup testado | Um script perde dados de propósito e recupera pelo backup a cada push. Restaurar não apaga o banco atual. | [`testar-backup.sh`](scripts/testar-backup.sh), [`restaurar.sh`](scripts/restaurar.sh) |
-| Testes com banco real | 193 testes automáticos no servidor, 93 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
+| Testes com banco real | 196 testes automáticos no servidor, 96 deles de integração com um PostgreSQL em container. Todos rodam no GitHub Actions. | [`src/test`](src/test/java/br/com/agendacultural) |
 
 ## Ciclo de um evento
 
@@ -71,7 +71,8 @@ Acesse http://localhost:8080. A agenda já abre com locais e eventos **fictício
 - [x] Backup automático do banco, com restauração testada
 - [x] API REST pública de eventos e locais
 - [x] Base das telas em React e design system
-- [ ] Telas em React
+- [x] Página inicial em React, com carrossel de destaques
+- [ ] Demais telas em React
 - [ ] Deploy público
 
 ## Documentação

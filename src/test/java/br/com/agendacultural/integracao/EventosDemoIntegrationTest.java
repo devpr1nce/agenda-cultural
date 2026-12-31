@@ -3,6 +3,7 @@ package br.com.agendacultural.integracao;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.agendacultural.config.EventosDemoDev;
@@ -55,9 +56,9 @@ class EventosDemoIntegrationTest {
 
     @Test
     void buscaSemAcentoEncontraEventoDemo() throws Exception {
-        mvc.perform(get("/eventos").param("q", "forro"))
+        mvc.perform(get("/api/v1/eventos").param("q", "forro"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("Forró no Quintal")));
+                .andExpect(jsonPath("$.itens[*].titulo").value(Matchers.hasItem("Forró no Quintal")));
     }
 
     @Test

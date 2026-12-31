@@ -33,4 +33,14 @@ test('só repete falha passageira, e no máximo duas vezes', () => {
   expect(valeRepetir(0, new ErroApi(0, ''))).toBe(true);
   expect(valeRepetir(2, new ErroApi(503, ''))).toBe(false);
   expect(valeRepetir(0, new ErroApi(404, ''))).toBe(false);
+  expect([0, 1].map((n) => valeRepetir(n, new ErroApi(401, '')))).toEqual([true, false]);
+});
+
+test('sair envia o token pedido na hora', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(new Response('{"cabecalho":"X-CSRF-TOKEN","token":"abc"}'))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+  await api.sair();
+  expect(fetch.mock.calls[1]).toEqual(['/api/v1/sessao',
+    expect.objectContaining({ method: 'DELETE', headers: expect.objectContaining({ 'X-CSRF-TOKEN': 'abc' }) })]);
 });

@@ -1,0 +1,42 @@
+.carrossel { --ponta: 18%; min-width: 0; }
+.trilho { display: flex; gap: var(--espaco-16); overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none; }
+/* Peek: o espaço à direita deixa aparecer a ponta do próximo destaque. */
+.varios { padding-right: var(--ponta); }
+
+.slide { position: relative; flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; scroll-snap-align: start; border-radius: var(--canto-10); overflow: hidden; background: var(--tinta); color: var(--papel); }
+.slide > :first-child { aspect-ratio: 16 / 10; }
+.slide h2 a { color: inherit; text-decoration: none; }
+.slide h2 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.slide h2 a:focus-visible { outline: none; }
+.slide h2 a:focus-visible::after { outline: 3px solid var(--papel); outline-offset: -6px; }
+.slide:hover h2 a { text-decoration: underline; text-decoration-thickness: 2px; }
+.legenda { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--espaco-4) var(--espaco-16); padding: var(--espaco-16) var(--espaco-24); }
+.legenda h2 { margin-bottom: var(--espaco-4); }
+.legenda div p { color: #cfcee6; }
+.preco { font-weight: 600; white-space: nowrap; }
+
+.controles { display: flex; align-items: center; gap: var(--espaco-8); margin-top: var(--espaco-12); padding-right: var(--ponta); }
+.barras { flex: 1; display: flex; gap: var(--espaco-8); }
+.barras button { flex: 1; display: flex; align-items: center; height: var(--toque); padding: 0; border: 0; background: none; cursor: pointer; }
+.barras i { flex: 1; height: 6px; border-radius: var(--canto-capsula); background: rgb(23 21 59 / .25); overflow: hidden; }
+.barras i::after { content: ''; display: block; height: 100%; background: var(--tinta); transform: scaleX(0); transform-origin: left; }
+.barras .vista::after, .barras [aria-current] i::after { transform: none; }
+.barras [aria-current] i::after { animation: encher 5s linear; }
+@keyframes encher { from { transform: scaleX(0); } }
+
+.pausado i::after,
+.carrossel:has(:focus-visible) i::after,
+:global(:root:has(dialog[open])) .barras i::after { animation-play-state: paused; }
+@media (hover: hover) { .carrossel:hover i::after { animation-play-state: paused; } }
+/* Sem movimento não há o que pausar. */
+@media (prefers-reduced-motion: reduce) { .controles .pausa { display: none; } }
+
+.esqueleto { aspect-ratio: 16 / 12; margin-right: 18%; border-radius: var(--canto-10); background: rgb(23 21 59 / .12); }
+
+@media (max-width: 900px) {
+  .carrossel { --ponta: 12%; }
+  .legenda { grid-template-columns: auto minmax(0, 1fr); padding: var(--espaco-12) var(--espaco-16); }
+  .preco { grid-column: 2; }
+  .controles .seta { display: none; }
+  .esqueleto { margin-right: 12%; }
+}

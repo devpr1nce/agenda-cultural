@@ -1,0 +1,12 @@
+/* Vai de borda a borda da tela, e o conteúdo começa alinhado ao resto da página. */
+.fileira { margin: 0 0 var(--espaco-32); }
+.topo { display: flex; align-items: center; gap: var(--espaco-8) var(--espaco-16); padding: 0 var(--margem); }
+.topo a { display: flex; align-items: center; min-height: var(--toque); }
+.setas { display: flex; gap: var(--espaco-8); margin-left: auto; }
+.trilho { display: flex; gap: var(--espaco-16); margin-top: 0; margin-bottom: 0; padding: var(--espaco-16) var(--margem) var(--espaco-24); list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--margem); scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none; }
+.trilho > li, .item { flex: 0 0 262px; min-width: 0; scroll-snap-align: start; }
+@media (max-width: 600px) {
+  .trilho > li, .item { flex-basis: 236px; }
+  .setas { display: none; }
+  .topo a { margin-left: auto; white-space: nowrap; }
+}

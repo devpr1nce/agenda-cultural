@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -43,6 +44,12 @@ public class ErrosApi extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ProblemDetail semPermissao(AccessDeniedException e) {
         return problema(HttpStatus.FORBIDDEN, "Sem permissão", "Você não tem permissão para fazer isso");
+    }
+
+    /** O firewall do Spring Security só confere um parâmetro quando ele é lido, já dentro do controller. */
+    @ExceptionHandler
+    ProblemDetail pedidoRecusado(RequestRejectedException e) {
+        return problema(HttpStatus.BAD_REQUEST, "Dados inválidos", "O pedido tem caracteres que não são aceitos");
     }
 
     @ExceptionHandler

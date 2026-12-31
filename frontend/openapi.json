@@ -50,6 +50,24 @@
         "tags" : [ "catalogo-api-controller" ]
       }
     },
+    "/api/v1/csrf" : {
+      "get" : {
+        "operationId" : "csrf",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CsrfResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sessao-api-controller" ]
+      }
+    },
     "/api/v1/eventos" : {
       "get" : {
         "operationId" : "buscar",
@@ -204,6 +222,33 @@
         "tags" : [ "local-api-controller" ]
       }
     },
+    "/api/v1/sessao" : {
+      "delete" : {
+        "operationId" : "sair",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "sessao-api-controller" ]
+      },
+      "get" : {
+        "operationId" : "sessao",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessaoResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sessao-api-controller" ]
+      }
+    },
     "/api/v1/site" : {
       "get" : {
         "operationId" : "site",
@@ -271,6 +316,18 @@
           }
         },
         "required" : [ "id", "nome", "slug" ]
+      },
+      "CsrfResposta" : {
+        "type" : "object",
+        "properties" : {
+          "cabecalho" : {
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "cabecalho", "token" ]
       },
       "EventoDetalhe" : {
         "type" : "object",
@@ -536,6 +593,19 @@
         },
         "required" : [ "ate", "descricao" ]
       },
+      "SessaoResposta" : {
+        "type" : "object",
+        "properties" : {
+          "usuario" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/UsuarioDaSessao"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "usuario" ]
+      },
       "SiteResposta" : {
         "type" : "object",
         "properties" : {
@@ -547,6 +617,19 @@
           }
         },
         "required" : [ "onde", "zona" ]
+      },
+      "UsuarioDaSessao" : {
+        "type" : "object",
+        "properties" : {
+          "nome" : {
+            "type" : "string"
+          },
+          "papel" : {
+            "type" : "string",
+            "enum" : [ "USUARIO", "ORGANIZADOR", "ADMIN" ]
+          }
+        },
+        "required" : [ "nome", "papel" ]
       },
       "Vitrine" : {
         "type" : "object",

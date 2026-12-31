@@ -23,6 +23,11 @@ export interface CategoriaResposta {
   slug: string;
 }
 
+export interface CsrfResposta {
+  cabecalho: string;
+  token: string;
+}
+
 export interface EventoDetalhe {
   categoria: CategoriaResposta;
   classificacao: string;
@@ -121,9 +126,18 @@ export interface Repeticao {
   descricao: string;
 }
 
+export interface SessaoResposta {
+  usuario: UsuarioDaSessao | null;
+}
+
 export interface SiteResposta {
   onde: string;
   zona: string;
+}
+
+export interface UsuarioDaSessao {
+  nome: string;
+  papel: "USUARIO" | "ORGANIZADOR" | "ADMIN";
 }
 
 export interface Vitrine {

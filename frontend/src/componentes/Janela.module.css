@@ -1,4 +1,7 @@
 .janela { width: min(100% - 2 * var(--espaco-16), 30rem); max-height: calc(100dvh - 2 * var(--espaco-16)); padding: 0; border: 0; border-radius: var(--canto-10); background: var(--papel); color: var(--tinta); overflow: auto; }
+.larga { width: min(100% - 2 * var(--espaco-16), 54rem); }
+.larga .conteudo { padding: 0; }
+.fechar { position: absolute; z-index: 1; top: var(--espaco-12); right: var(--espaco-12); }
 .janela::backdrop { background: rgb(23 21 59 / .8); }
 .janela[open] { animation: abrir .2s ease-out; }
 .conteudo { padding: var(--espaco-24); }

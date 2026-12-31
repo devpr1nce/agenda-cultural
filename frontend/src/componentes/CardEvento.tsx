@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
 import type { EventoResumo } from '../api/tipos';
 import { dia, diaDaSemana, horario, mes, preco } from '../util/formatos';
 import estilo from './CardEvento.module.css';
+import { LinkEvento } from './LinkEvento';
 
 export function CardEvento({ evento, zona }: { evento: EventoResumo; zona: string }) {
   const cancelado = evento.status === 'CANCELADO';
@@ -10,14 +10,10 @@ export function CardEvento({ evento, zona }: { evento: EventoResumo; zona: strin
     <article className={`${estilo.card} ${cancelado ? estilo.cancelado : ''}`}>
       <Capa evento={evento} />
       <div className={estilo.corpo}>
-        <p className={estilo.data}>
-          <span>{diaDaSemana(evento.inicio, zona)}</span>
-          <strong>{dia(evento.inicio, zona)}</strong>
-          <span>{mes(evento.inicio, zona)}</span>
-        </p>
+        <DataEvento inicio={evento.inicio} zona={zona} />
         <div className={estilo.texto}>
           {/* Só o título é link, para o leitor de tela ler um nome curto. O CSS estende o clique ao card todo. */}
-          <h3><Link to={`/eventos/${evento.slug}`}>{evento.titulo}</Link></h3>
+          <h3><LinkEvento evento={evento} /></h3>
           <p>{horario(evento.inicio, evento.fim, zona)}</p>
           <p>{evento.local.nome}</p>
           <p>{evento.local.bairro}</p>
@@ -28,8 +24,19 @@ export function CardEvento({ evento, zona }: { evento: EventoResumo; zona: strin
   );
 }
 
+/** Dia da semana, dia grande e mês, um embaixo do outro. */
+export function DataEvento({ inicio, zona }: { inicio: string; zona: string }) {
+  return (
+    <p className={estilo.data}>
+      <span>{diaDaSemana(inicio, zona)}</span>
+      <strong>{dia(inicio, zona)}</strong>
+      <span>{mes(inicio, zona)}</span>
+    </p>
+  );
+}
+
 /** Sem imagem, ou se ela não carregar, a capa vira um cartaz com a cor e o nome da categoria. */
-function Capa({ evento }: { evento: EventoResumo }) {
+export function Capa({ evento }: { evento: Pick<EventoResumo, 'categoria' | 'imagemCapaUrl' | 'status'> }) {
   const [falhou, setFalhou] = useState(false);
   const { slug, nome } = evento.categoria;
   const comImagem = evento.imagemCapaUrl && !falhou;

@@ -37,6 +37,18 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # A imagem junta as duas partes: sem isto, um erro no Dockerfile só apareceria na publicação
+  imagem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t agenda-cultural .
+      - run: |
+          docker create --name imagem agenda-cultural
+          docker cp imagem:/app/app.jar app.jar
+          unzip -l app.jar | grep 'react/index.html'
+          unzip -l app.jar | grep 'static/assets/.*js'
+
   # Perde dados de propósito e recupera pelo backup
   backup:
     runs-on: ubuntu-latest
