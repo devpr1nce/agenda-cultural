@@ -111,7 +111,7 @@ Os dados são do Censo 2022, na API pública do IBGE. Alguns municípios, como S
 ./mvnw verify
 ```
 
-São 109 testes: 83 unitários e 26 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
+São 118 testes: 85 unitários e 33 de integração. Dos unitários, 46 são variações de URL verificadas por `EventoFormTest`. Os de integração usam Testcontainers e precisam de Docker. Sem Docker, eles são pulados e só os unitários rodam. No GitHub Actions, todos rodam a cada pull request e a cada push na `main`.
 
 ## Stack
 
@@ -161,6 +161,9 @@ Toda decisão tem um ganho e um custo.
 | **Evento recorrente como série + um evento por data** ([detalhes](decisoes/eventos-recorrentes.md)) | Cada data pode ser cancelada ou remarcada sozinha, e agenda, filtros e encerramento funcionam sem mudança. | Os dados se repetem em cada data, e mudar todas exige editar uma a uma. |
 | **Evento publicado não aceita fim no passado** | Um erro de digitação na edição não encerra o evento para sempre. | Não dá para corrigir os dados de um evento que já terminou. |
 | **Bairro identificado pelo código do IBGE**, e não pelo nome | Reimportar não duplica, e cidades com dois bairros de mesmo nome funcionam. | Bairros de mesmo nome na mesma cidade aparecem iguais no filtro. |
+| **Local desativado tira do ar também o link direto dos seus eventos** | Agenda, página do local e página do evento seguem a mesma regra. | Quem guardou o link vê "Página não encontrada", sem saber o motivo. Ao reativar o local, o link volta. |
+| **Limite da senha em bytes** (`@MaxBytes`), igual ao do BCrypt | O cadastro avisa no campo em vez de falhar. | A regra é menos intuitiva: letras com acento e emojis contam mais de um. |
+| **Caractere nulo barrado no firewall do Spring Security** | Uma regra só protege todas as consultas e formulários. | A resposta é um erro 400 genérico, sem apontar o campo. |
 
 ## Roadmap
 
@@ -172,7 +175,8 @@ Toda decisão tem um ganho e um custo.
 - [x] Bairros de Maceió e importador do IBGE
 - [ ] Filtro por cidade
 - [ ] Link para a página de compra do ingresso
-- [ ] Revisão de segurança para produção
+- [x] Primeira revisão de segurança do código
+- [ ] Configuração de segurança do ambiente de produção
 - [ ] Deploy público
 - [ ] Favoritos e seguir locais
 - [ ] Solicitação de perfil organizador e moderação pelo admin

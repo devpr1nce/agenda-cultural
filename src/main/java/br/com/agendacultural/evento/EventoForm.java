@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -44,6 +45,8 @@ public class EventoForm {
     private boolean gratuito;
 
     @DecimalMin(value = "0", message = "O preço não pode ser negativo")
+    // Mesmo tamanho da coluna: NUMERIC(10, 2).
+    @Digits(integer = 8, fraction = 2, message = "Use um preço de até 99.999.999,99, com no máximo duas casas decimais")
     private BigDecimal precoMinimo;
 
     @NotNull(message = "Escolha a classificação etária")
